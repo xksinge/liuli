@@ -2,7 +2,7 @@
 
 遵循 Keep a Changelog；版本遵循 SemVer。
 
-## [Unreleased · v2.0 Phase 7 统一 Theme token（Issue #102 / TASK-043）]
+## [Unreleased · v2.0 Phase 7 统一 Theme token（Issue #102 / PR #103 / TASK-043）]
 
 ### 新增
 

@@ -120,7 +120,7 @@
   - 通过后才把当前 `shell.json` 复制到 `bin\data\backups\shell-*.json`，再一次性写入配置、保存并刷新外观 / Dock / 灵动岛 / 面板；失败路径不备份、不改配置、不重建窗口。
   - 设置·主题页新增“导入推荐配置”，`OpenFileDialog` 选 JSON；成功提示配置名、字段数与备份文件名，失败按字段路径列出原因。示例见 `docs/examples/recommended-config.json`。
   - 验证：构建 `bin\Liuli.exe` 368 KB；合法配置 26 字段一次应用，备份 17,507 B；非法配置 9 条错误整单拒绝，`shell.json` 前后值不变；截图 `docs/screens/v8/settings-import-config.png`、`settings-import-error.png`。
-- [x] **TASK-043** [REQ-034] 统一 Theme token 审查（PR #103，commit 见合并记录；`docs/THEME_TOKENS.md`）
+- [x] **TASK-043** [REQ-034] 统一 Theme token 审查（PR #103，合并 264d650；`docs/THEME_TOKENS.md`）
 
 ## Phase 5 · M5 组件、壁纸、配色、桌面图标
 
