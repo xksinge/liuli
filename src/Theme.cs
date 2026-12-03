@@ -8,7 +8,7 @@ using System.Drawing.Text;
 
 namespace Liuli
 {
-    enum Glyph { Plus, Gear, Broom, Close, Chevron, Pin, Note, Todo, Folder, Code, Pulse, Clock, Copy, More, Check, Image, Video, Restore, Save, ArrowUp, ArrowDown, Dot, Speaker, Wifi, Bluetooth, Sun, Tray, Prev, Play, Pause, Next }
+    enum Glyph { Plus, Gear, Broom, Close, Minimize, Chevron, Pin, Note, Todo, Folder, Code, Pulse, Clock, Copy, More, Check, Image, Video, Restore, Save, ArrowUp, ArrowDown, Dot, Speaker, Wifi, Bluetooth, Sun, Tray, Prev, Play, Pause, Next }
 
     static class Theme
     {
@@ -402,6 +402,9 @@ namespace Liuli
                     case Liuli.Glyph.Close:
                         g.DrawLine(pen, cx - u * 0.18f, cy - u * 0.18f, cx + u * 0.18f, cy + u * 0.18f);
                         g.DrawLine(pen, cx + u * 0.18f, cy - u * 0.18f, cx - u * 0.18f, cy + u * 0.18f);
+                        break;
+                    case Liuli.Glyph.Minimize:
+                        g.DrawLine(pen, cx - u * 0.20f, cy + u * 0.02f, cx + u * 0.20f, cy + u * 0.02f);
                         break;
                     case Liuli.Glyph.Chevron:
                         g.DrawLine(pen, cx - u * 0.16f, cy - u * 0.07f, cx, cy + u * 0.10f);

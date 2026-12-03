@@ -683,13 +683,24 @@ namespace Liuli
         {
             if (Settings != null && !Settings.IsDisposed)
             {
+                if (Settings.WindowState == FormWindowState.Minimized) Settings.WindowState = FormWindowState.Normal;
                 Settings.Show();
                 Settings.ShowPage(startPage);
-                Settings.Activate();
+                BringSettingsToFront();
                 return;
             }
             Settings = new V2SettingsForm(startPage);
             Settings.Show();
+            BringSettingsToFront();
+        }
+
+        static void BringSettingsToFront()
+        {
+            if (Settings == null || Settings.IsDisposed) return;
+            // 只在唤出瞬间压到最前，随后回到普通层级，避免设置窗长期置顶。
+            Settings.TopMost = true;
+            Settings.Activate();
+            Settings.TopMost = false;
             Settings.Activate();
         }
 

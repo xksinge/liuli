@@ -25,6 +25,7 @@ namespace Liuli
         bool dragging;
         Point dragOff;
         Rectangle closeR;
+        Rectangle minR;
         Rectangle[] navRects = new Rectangle[10];
         Rectangle[] textRects = new Rectangle[4];
         List<Ctl> controls = new List<Ctl>();
@@ -64,7 +65,7 @@ namespace Liuli
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
-            TopMost = true;
+            TopMost = false;
             DoubleBuffered = true;
             KeyPreview = true;
             BackColor = Theme.Material.WindowBack;
@@ -93,6 +94,7 @@ namespace Liuli
                 if (dpi > 0) S = dpi / 96f * Theme.TextScale;
             }
             catch { S = Theme.TextScale; }
+            ApplyMinimumSize();
             ClientSize = FitWindow();
             ApplyRegion();
             PlaceCenter();
@@ -119,6 +121,47 @@ namespace Liuli
             int w = Math.Min(Util.RoundI(900 * S), Math.Max(Util.RoundI(720 * S), work.Width - Util.RoundI(16 * S)));
             int h = Math.Min(Util.RoundI(720 * S), Math.Max(Util.RoundI(360 * S), work.Height - Util.RoundI(16 * S)));
             return new Size(w, h);
+        }
+
+        void ApplyMinimumSize()
+        {
+            Rectangle work = Screen.PrimaryScreen.WorkingArea;
+            MinimumSize = new Size(
+                Math.Max(Util.RoundI(560 * S), Math.Min(Util.RoundI(820 * S), work.Width - Util.RoundI(16 * S))),
+                Math.Max(Util.RoundI(360 * S), Math.Min(Util.RoundI(520 * S), work.Height - Util.RoundI(16 * S))));
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (WindowState == FormWindowState.Minimized || Width <= 0 || Height <= 0) return;
+            ApplyRegion();
+            if (controls.Count > 0) BuildPage(page);
+            Invalidate();
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            const int WM_NCHITTEST = 0x84;
+            const int HTCLIENT = 1;
+            base.WndProc(ref m);
+            if (m.Msg != WM_NCHITTEST) return;
+            if ((int)m.Result != HTCLIENT) return;
+            long lp = m.LParam.ToInt64();
+            int sx = unchecked((short)(lp & 0xffff));
+            int sy = unchecked((short)((lp >> 16) & 0xffff));
+            Point p = PointToClient(new Point(sx, sy));
+            int edge = Math.Max(5, Util.RoundI(6 * S));
+            bool left = p.X < edge, right = p.X >= Width - edge;
+            bool top = p.Y < edge, bottom = p.Y >= Height - edge;
+            if (top && left) m.Result = (IntPtr)13;
+            else if (top && right) m.Result = (IntPtr)14;
+            else if (bottom && left) m.Result = (IntPtr)16;
+            else if (bottom && right) m.Result = (IntPtr)17;
+            else if (left) m.Result = (IntPtr)10;
+            else if (right) m.Result = (IntPtr)11;
+            else if (top) m.Result = (IntPtr)12;
+            else if (bottom) m.Result = (IntPtr)15;
         }
 
         void BuildNameBox()
@@ -847,6 +890,7 @@ namespace Liuli
                 if (dpi > 0) S = dpi / 96f * Theme.TextScale;
             }
             catch { S = Theme.TextScale; }
+            ApplyMinimumSize();
             ClientSize = FitWindow();
             ApplyRegion();
             PlaceCenter();
@@ -940,6 +984,8 @@ namespace Liuli
             Theme.Text(g, "v2 桌面层 · 主题 / 配色 / 面板 / Dock / 灵动岛 / 壁纸 / 桌面 / 收纳 / 系统", Theme.Font(9.5f, FontStyle.Regular, S), Theme.TextFaint, hsub, StringAlignment.Near, false);
 
             closeR = new Rectangle(Width - Util.RoundI(50 * S), Util.RoundI(16 * S), Util.RoundI(30 * S), Util.RoundI(30 * S));
+            minR = new Rectangle(closeR.X - Util.RoundI(38 * S), closeR.Y, closeR.Width, closeR.Height);
+            Glass.Button(g, minR, Glyph.Minimize, hover == -6, false, Theme.Accent);
             Glass.Button(g, closeR, Glyph.Close, hover == -2, false, Theme.Accent);
 
             int chipH = Util.RoundI(24 * S), chipW = Util.RoundI(44 * S), chipGap = Util.RoundI(4 * S);
@@ -1002,6 +1048,17 @@ namespace Liuli
             g.Restore(state);
             PaintScroll(g);
             PaintFooter(g);
+            PaintResizeGrip(g);
+        }
+
+        void PaintResizeGrip(Graphics g)
+        {
+            int x = Width - Util.RoundI(12 * S), y = Height - Util.RoundI(10 * S);
+            using (Pen pen = new Pen(Theme.TextFaint, 1f))
+            {
+                for (int i = 0; i < 3; i++)
+                    g.DrawLine(pen, x - i * Util.RoundI(4 * S), y, x, y - i * Util.RoundI(4 * S));
+            }
         }
 
         void PaintScroll(Graphics g)
@@ -1371,6 +1428,7 @@ namespace Liuli
             hover = -1; hoverPart = -1;
             int th = TextChipAt(e.Location);
             if (th >= 0) hover = -200 - th;
+            else if (minR.Contains(e.Location)) hover = -6;
             else if (closeR.Contains(e.Location)) hover = -2;
             else if (naming && nameSaveR.Contains(e.Location)) hover = -3;
             else if (naming && nameCancelR.Contains(e.Location)) hover = -4;
@@ -1396,7 +1454,7 @@ namespace Liuli
                 }
             }
             if (oldHover != hover || oldPart != hoverPart) Invalidate();
-            bool hand = hover >= 0 || hover == -2 || hover == -3 || hover == -4 || hover == -5 || hover <= -100;
+            bool hand = hover >= 0 || hover == -2 || hover == -3 || hover == -4 || hover == -5 || hover == -6 || hover <= -100;
             Cursor = hand ? Cursors.Hand : Cursors.Default;
         }
 
@@ -1415,7 +1473,7 @@ namespace Liuli
         {
             if (e.Button != MouseButtons.Left) return;
             if (TextChipAt(e.Location) >= 0) return;
-            if (e.Y < Util.RoundI(72 * S) && !closeR.Contains(e.Location) && !(nameBox != null && nameBox.Bounds.Contains(e.Location)))
+            if (e.Y < Util.RoundI(72 * S) && !closeR.Contains(e.Location) && !minR.Contains(e.Location) && !(nameBox != null && nameBox.Bounds.Contains(e.Location)))
             {
                 dragging = true;
                 Point sp = PointToScreen(e.Location);
@@ -1457,6 +1515,7 @@ namespace Liuli
             {
                 if (navRects[i].Contains(e.Location)) { BuildPage(i); Invalidate(); return; }
             }
+            if (minR.Contains(e.Location)) { WindowState = FormWindowState.Minimized; return; }
             if (closeR.Contains(e.Location)) { Close(); return; }
             if (naming && nameSaveR.Contains(e.Location)) { CommitName(); return; }
             if (naming && nameCancelR.Contains(e.Location)) { CancelName(); return; }
