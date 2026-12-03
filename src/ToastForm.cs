@@ -14,7 +14,7 @@ namespace Liuli
         readonly string text;
         Bitmap canvas;
         long born;
-        const int InMs = 170, HoldMs = 1500, OutMs = 220;
+        const int InMs = Theme.AnimSlide, HoldMs = Theme.ToastHold, OutMs = Theme.AnimStd;
         readonly Timer timer;
 
         public static void Show(string text)
@@ -80,21 +80,21 @@ namespace Liuli
             if (canvas == null) return;
             using (Graphics g = Graphics.FromImage(canvas))
             {
-                g.Clear(Color.FromArgb(0));
+                g.Clear(Theme.Material.Clear);
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
                 Rectangle body = new Rectangle(Util.RoundI(6 * Theme.S), Util.RoundI(6 * Theme.S), Width - Util.RoundI(12 * Theme.S), Height - Util.RoundI(12 * Theme.S));
-                Theme.DrawShadow(g, body, body.Height / 2, Util.RoundI(8 * Theme.S), 90);
+                Theme.DrawShadow(g, body, body.Height / 2, Util.RoundI(Theme.Material.ToastShadowRadius * Theme.S), Theme.Material.ToastShadowAlpha);
                 using (GraphicsPath p = Theme.Round(body, body.Height / 2))
                 {
                     g.SetClip(p);
                     Backdrop.Draw(g, Util.ToF(body), new Rectangle(Left + body.X, Top + body.Y, body.Width, body.Height));
                     g.ResetClip();
-                    using (SolidBrush b = new SolidBrush(Color.FromArgb(120, 12, 15, 22))) g.FillPath(b, p);
-                    using (Pen pen = new Pen(Color.FromArgb(90, 255, 255, 255), 1f)) g.DrawPath(pen, p);
+                    using (SolidBrush b = new SolidBrush(Theme.Material.ToastScrim)) g.FillPath(b, p);
+                    using (Pen pen = new Pen(Theme.Material.ToastEdge, 1f)) g.DrawPath(pen, p);
                 }
                 int dot = Util.RoundI(8 * Theme.S);
-                using (SolidBrush b = new SolidBrush(Color.FromArgb(220, Theme.Accent)))
+                using (SolidBrush b = new SolidBrush(Theme.Material.ToastAccent))
                     g.FillEllipse(b, body.X + Util.RoundI(20 * Theme.S), body.Y + (body.Height - dot) / 2, dot, dot);
                 Rectangle tr = new Rectangle(body.X + Util.RoundI(38 * Theme.S), body.Y, body.Width - Util.RoundI(52 * Theme.S), body.Height);
                 Theme.TextMiddle(g, text, Theme.Font(11f, FontStyle.Regular), Theme.TextMain, tr, StringAlignment.Near);

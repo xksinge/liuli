@@ -283,12 +283,12 @@ namespace Liuli
 
         void PaintTab(Graphics g, Rectangle r, string text, bool active, bool hover)
         {
-            using (GraphicsPath p = Theme.Round(r, Util.RoundI(9 * UiScale)))
+            using (GraphicsPath p = Theme.Round(r, Util.RoundI(Theme.RadiusSmall * UiScale)))
             {
-                if (active) using (SolidBrush b = new SolidBrush(Color.FromArgb(46, Theme.Accent))) g.FillPath(b, p);
+                if (active) using (SolidBrush b = new SolidBrush(Theme.Material.AccentSoft)) g.FillPath(b, p);
                 else if (hover) using (SolidBrush b = new SolidBrush(Theme.Hover)) g.FillPath(b, p);
                 if (active)
-                    using (Pen pen = new Pen(Color.FromArgb(80, Theme.Accent), Math.Max(1f, UiScale))) g.DrawPath(pen, p);
+                    using (Pen pen = new Pen(Theme.Material.AccentLine, Math.Max(1f, UiScale))) g.DrawPath(pen, p);
             }
             Theme.TextMiddle(g, text, Theme.Font(12.5f, active ? FontStyle.Bold : FontStyle.Regular, UiScale),
                 active ? Theme.TextMain : Theme.TextSub, r, StringAlignment.Center);
@@ -296,10 +296,10 @@ namespace Liuli
 
         void PaintApps(Graphics g)
         {
-            using (GraphicsPath p = Theme.Round(searchRect, Util.RoundI(10 * UiScale)))
+            using (GraphicsPath p = Theme.Round(searchRect, Util.RoundI(Theme.RadiusButton * UiScale)))
             using (SolidBrush b = new SolidBrush(searchFocus ? Theme.Press : Theme.Hover)) g.FillPath(b, p);
-            Theme.StrokeRound(g, searchRect, Util.RoundI(10 * UiScale),
-                searchFocus ? Color.FromArgb(120, Theme.Accent) : Theme.Hair, Math.Max(1f, UiScale));
+            Theme.StrokeRound(g, searchRect, Util.RoundI(Theme.RadiusButton * UiScale),
+                searchFocus ? Theme.Material.AccentLineStrong : Theme.Hair, Math.Max(1f, UiScale));
             string hint = query.Length > 0 ? query : "搜索应用";
             Theme.Text(g, hint + (searchFocus ? "｜" : ""), Theme.Font(11.5f, FontStyle.Regular, UiScale),
                 query.Length > 0 ? Theme.TextMain : Theme.TextFaint,
@@ -317,7 +317,7 @@ namespace Liuli
                 bool pressed = pressedItem == index;
                 if (hover || pressed)
                 {
-                    using (GraphicsPath p = Theme.Round(c, Util.RoundI(12 * UiScale)))
+                    using (GraphicsPath p = Theme.Round(c, Util.RoundI(Theme.RadiusControl * UiScale)))
                     using (SolidBrush b = new SolidBrush(pressed ? Theme.Press : Theme.Hover)) g.FillPath(b, p);
                 }
                 int size = Util.RoundI(34 * UiScale);
@@ -367,11 +367,11 @@ namespace Liuli
 
         void PaintTile(Graphics g, ControlTile t, bool hover, bool pressed)
         {
-            using (GraphicsPath p = Theme.Round(t.Rect, Util.RoundI(13 * UiScale)))
+            using (GraphicsPath p = Theme.Round(t.Rect, Util.RoundI(Theme.RadiusControl * UiScale)))
             {
-                Color bg = pressed ? Theme.Press : (hover ? Theme.Hover : Color.FromArgb(18, 255, 255, 255));
+                Color bg = pressed ? Theme.Press : (hover ? Theme.Hover : Theme.Material.InkFaint);
                 using (SolidBrush b = new SolidBrush(bg)) g.FillPath(b, p);
-                using (Pen pen = new Pen(hover ? Color.FromArgb(80, Theme.Accent) : Theme.Hair, Math.Max(1f, UiScale)))
+                using (Pen pen = new Pen(hover ? Theme.Material.AccentLine : Theme.Hair, Math.Max(1f, UiScale)))
                     g.DrawPath(pen, p);
             }
             Rectangle icon = new Rectangle(t.Rect.X + Util.RoundI(16 * UiScale), t.Rect.Y + Util.RoundI(16 * UiScale),
@@ -397,7 +397,7 @@ namespace Liuli
                 Rectangle bar = new Rectangle(t.Rect.X + Util.RoundI(16 * UiScale), t.Rect.Bottom - Util.RoundI(14 * UiScale),
                     t.Rect.Width - Util.RoundI(32 * UiScale), Util.RoundI(4 * UiScale));
                 using (GraphicsPath bg = Theme.Round(bar, bar.Height / 2))
-                using (SolidBrush b = new SolidBrush(Color.FromArgb(30, 255, 255, 255))) g.FillPath(b, bg);
+                using (SolidBrush b = new SolidBrush(Theme.Material.InkCard)) g.FillPath(b, bg);
                 int fillW = Math.Max(1, bar.Width * Util.Clamp(t.Pct, 0, 100) / 100);
                 Rectangle fill = new Rectangle(bar.X, bar.Y, fillW, bar.Height);
                 using (GraphicsPath fg = Theme.Round(fill, fill.Height / 2))

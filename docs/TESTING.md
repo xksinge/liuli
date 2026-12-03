@@ -1,5 +1,15 @@
 ﻿# 测试记录
 
+## v2.0 Phase 7 统一 Theme token（2026-12-03，Issue #102 / TASK-043）
+
+- 环境：Windows 11 25H2，虚拟屏 5120×1440（主屏 2560×1440，100% DPI），文字档“标准”，玻璃 78%、磨砂 62%、圆角 20。
+- 构建：`bin\Liuli.exe` 371.5 KB；C#5 无新增 error，仅历史 warning。
+- 审查：`V2Window / V2SettingsForm / HubForm / CollectorForm / DockForm / IslandForm / MenuForm / ToastForm / PanelForm / PanelContent / ControlCenter / V2Shell / V2Preview` 的 `Color.FromArgb` 与 `Util.Rgb` 计数为 0；剩余集中在 `Theme.Material` 定义、v1 封存窗口与图标描边。
+- 深色截图：`docs/screens/v8/theme-tokens-dark.png`；设置·主题页，顶部高光、外描边方向正常，滑杆/开关/命令卡可读。
+- 浅色截图：`docs/screens/v8/theme-tokens-light.png`；同一页切“浅色”，命名框未打开，纸面与墨面反转正常，导航与命令卡描边一致。
+- 自检：`bin\Liuli.exe --selftest` 读回 `dockItems=8`、`island 380×112/top6/180ms`、`panels=0`、`accent=auto`、`screens=2`、任务栏可见。
+- 未验证：125%/150% DPI、副屏 Dock/灵动岛的材质替换逐项截图、菜单/Toast 在浅色壁纸下的对照截图；本轮只做了 100% 主屏深/浅设置页。
+
 ## v2.0 Phase 7 导入推荐配置（2026-11-28，Issue #99 / PR #100）
 
 - 环境：Windows 11 25H2，DISPLAY1 2560×1440，100% DPI；当前配置 `dockPreset=large`、`islandWidth=380`、`panels=0`、`accent=auto`。

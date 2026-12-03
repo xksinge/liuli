@@ -85,13 +85,13 @@ namespace Liuli
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
                 using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(0, 0, w, h),
-                    Util.Rgb(28, 38, 56), Util.Rgb(10, 14, 22), 90f))
+                    Theme.Material.PreviewTop, Theme.Material.PreviewBottom, 90f))
                     g.FillRectangle(b, new Rectangle(0, 0, w, h));
                 Font font = new Font("Microsoft YaHei UI", 16f, FontStyle.Bold, GraphicsUnit.Pixel);
                 using (StringFormat sf = new StringFormat())
                 {
                     sf.Alignment = StringAlignment.Center;
-                    using (SolidBrush text = new SolidBrush(Color.FromArgb(225, 255, 255, 255)))
+                    using (SolidBrush text = new SolidBrush(Theme.Material.PreviewText))
                     {
                         int y = pad;
                         for (int i = 0; i < 2; i++)
@@ -135,13 +135,13 @@ namespace Liuli
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
                 using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(0, 0, w, h),
-                    Util.Rgb(28, 38, 56), Util.Rgb(10, 14, 22), 90f))
+                    Theme.Material.PreviewTop, Theme.Material.PreviewBottom, 90f))
                     g.FillRectangle(b, new Rectangle(0, 0, w, h));
                 Font font = new Font("Microsoft YaHei UI", 16f, FontStyle.Bold, GraphicsUnit.Pixel);
                 using (StringFormat sf = new StringFormat())
                 {
                     sf.Alignment = StringAlignment.Center;
-                    using (SolidBrush text = new SolidBrush(Color.FromArgb(225, 255, 255, 255)))
+                    using (SolidBrush text = new SolidBrush(Theme.Material.PreviewText))
                     {
                         int y = pad;
                         for (int i = 0; i < 3; i++)
@@ -196,13 +196,13 @@ namespace Liuli
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
                 using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(0, 0, width, height),
-                    Util.Rgb(28, 38, 56), Util.Rgb(10, 14, 22), 90f))
+                    Theme.Material.PreviewTop, Theme.Material.PreviewBottom, 90f))
                     g.FillRectangle(b, new Rectangle(0, 0, width, height));
                 Font font = new Font("Microsoft YaHei UI", 15f, FontStyle.Bold, GraphicsUnit.Pixel);
                 using (StringFormat sf = new StringFormat())
                 {
                     sf.Alignment = StringAlignment.Center;
-                    using (SolidBrush text = new SolidBrush(Color.FromArgb(225, 255, 255, 255)))
+                    using (SolidBrush text = new SolidBrush(Theme.Material.PreviewText))
                     {
                         int y = pad;
                         for (int i = 0; i < 3; i++)
@@ -237,7 +237,7 @@ namespace Liuli
                 if (Backdrop.Source != null) g.DrawImage(Backdrop.Source, screen);
                 else
                 {
-                    using (LinearGradientBrush b = new LinearGradientBrush(screen, Util.Rgb(28, 38, 56), Util.Rgb(10, 14, 22), 90f))
+                    using (LinearGradientBrush b = new LinearGradientBrush(screen, Theme.Material.PreviewTop, Theme.Material.PreviewBottom, 90f))
                         g.FillRectangle(b, screen);
                 }
 

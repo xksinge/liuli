@@ -44,7 +44,7 @@ namespace Liuli
         int slideFrom;
         int slideTo;
         long slideAt;
-        const int SlideMs = 170;
+        const int SlideMs = Theme.AnimSlide;
 
         Rectangle body = Rectangle.Empty;
         List<Rectangle> itemRects = new List<Rectangle>();
@@ -464,12 +464,12 @@ namespace Liuli
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                g.Clear(Color.FromArgb(0));
+                g.Clear(Theme.Material.Clear);
 
                 PaintGlass(g, body, body.Height / 2);
                 if (!dragHandleRect.IsEmpty)
                 {
-                    using (SolidBrush hb = new SolidBrush(Color.FromArgb(120, Theme.Accent)))
+                    using (SolidBrush hb = new SolidBrush(Theme.Material.AccentLineStrong))
                     {
                         int yy = dragHandleRect.Y + dragHandleRect.Height / 2;
                         g.FillRectangle(hb, dragHandleRect.X + 12, yy - 1, dragHandleRect.Width - 24, 2);
@@ -488,7 +488,7 @@ namespace Liuli
                     if (hoverItem == i || pressed)
                     {
                         Rectangle bg = Util.Inflate(baseRect, Util.RoundI(3 * UiScale));
-                        using (GraphicsPath p = Theme.Round(bg, Util.RoundI(10 * UiScale)))
+                        using (GraphicsPath p = Theme.Round(bg, Util.RoundI(Theme.RadiusSmall * UiScale)))
                         using (SolidBrush b = new SolidBrush(pressed ? Theme.Press : Theme.Hover)) g.FillPath(b, p);
                     }
                     DockGlyphs.Draw(g, items[i], r, UiScale);
@@ -498,7 +498,7 @@ namespace Liuli
                         int dot = Math.Max(3, Util.RoundI(4 * UiScale));
                         int dotX = baseRect.X + (baseRect.Width - dot) / 2;
                         int dotY = baseRect.Bottom + Util.RoundI(1.5f * UiScale);
-                        using (SolidBrush b = new SolidBrush(Color.FromArgb(210, Theme.Accent)))
+                        using (SolidBrush b = new SolidBrush(Theme.Material.AccentSolid))
                             g.FillEllipse(b, dotX, dotY, dot, dot);
                     }
 
@@ -511,7 +511,7 @@ namespace Liuli
                             int radius = baseRect.Width / 2 + Util.RoundI(baseRect.Width * 0.34f * t);
                             Rectangle ring = new Rectangle(baseRect.X + baseRect.Width / 2 - radius, baseRect.Y + baseRect.Height / 2 - radius,
                                 radius * 2, radius * 2);
-                            using (Pen pen = new Pen(Color.FromArgb(alpha, Theme.Accent), 1.4f * UiScale))
+                            using (Pen pen = new Pen(Theme.Material.AccentRing(alpha), 1.4f * UiScale))
                                 g.DrawEllipse(pen, ring);
                         }
                     }
@@ -520,7 +520,7 @@ namespace Liuli
                 if (items.Count > 0 && itemRects.Count > 0)
                 {
                     int sx = itemRects[itemRects.Count - 1].Right + Util.RoundI(8 * UiScale);
-                    using (Pen pen = new Pen(Color.FromArgb(44, 255, 255, 255), 1f * UiScale))
+                    using (Pen pen = new Pen(Theme.Material.InkStrong, 1f * UiScale))
                         g.DrawLine(pen, sx, body.Y + Util.RoundI(12 * UiScale), sx, body.Bottom - Util.RoundI(12 * UiScale));
                 }
 
@@ -566,10 +566,10 @@ namespace Liuli
             else x = (itemRects[slot - 1].Right + itemRects[slot].Left) / 2;
             int top = body.Y + Util.RoundI(9 * UiScale);
             int bottom = body.Bottom - Util.RoundI(9 * UiScale);
-            using (Pen pen = new Pen(Color.FromArgb(220, Theme.Accent), Math.Max(2, Util.RoundI(2 * UiScale))))
+            using (Pen pen = new Pen(Theme.Material.AccentSolid, Math.Max(2, Util.RoundI(2 * UiScale))))
                 g.DrawLine(pen, x, top, x, bottom);
             int cap = Math.Max(2, Util.RoundI(3 * UiScale));
-            using (SolidBrush b = new SolidBrush(Color.FromArgb(230, Theme.Accent)))
+            using (SolidBrush b = new SolidBrush(Theme.Material.AccentSolidStrong))
                 g.FillEllipse(b, x - cap / 2, top - cap / 2, cap, cap);
         }
 

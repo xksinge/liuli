@@ -266,6 +266,14 @@ M1 实际命名：`V2Shell`、`ShellConfig`、`V2Window`、`DockForm`、`IslandF
 - 取色只在换壁纸、切预设、改自定义值时执行，不进入逐帧绘制；换壁纸后 `Backdrop.Tick` 检测变化并 `ApplyTheme` 一次。
 - 仍待补齐（REQ-054/055 完整形态）：每套预设独立玻璃染色/描边/文字层级、描边强度与文字对比单独滑杆；当前这些仍由全局 `Theme` token 统一给出。
 
+### 8.1 统一 Theme token（TASK-043，Issue #102）
+
+- 新增 `Theme.Material` 嵌套类，集中定义 V2 材质：`Veil`（由 `GlassPct` 换算纱色）、`Sheen/Shade/Glow/Edge/Gloss`（玻璃光感）、`TagFill`、`InkFaint→InkSolid`（五级墨面）、`AccentSoft→AccentSolidStrong`（七级强调）、`Menu*`、`Toast*`、`Settings*`、`Field*`、`Preview*`、`Tray*`。
+- 圆角新增 `RadiusWindow=18 / RadiusCard=14 / RadiusControl=12 / RadiusButton=11 / RadiusSmall=9`；动画新增 `AnimSlide=170 / ToastHold=1500`。主圆角仍用可调 `Theme.Radius`。
+- 规则：窗口只按语义取 token；浅色/深色分支只存在于 `Theme.Material` 内；拖动/按压等动态动画只把时间 alpha 传给 `AccentRing/InkPulse`，不再重写 RGB。
+- 范围：V2Shell 启动链上的 V2Window、Settings、Hub、Collector、Dock、Island、Menu、Toast、Panel、V2Preview 全部覆盖。v1 `SettingsForm/BoardPaint/BoardWindow/BarWindow/EditorForm/Glass` 不在该链上，保留原值用于回滚，见 `docs/THEME_TOKENS.md` 第 7 节。
+- 验证：改造后上述 V2 文件内联色值计数为 0；浅色/深色设置页截图对照，顶部高光方向一致。残余 125%/150% DPI 与副屏 Dock 未逐项截图，标注未验证。
+
 ## 9. 任务栏
 
 - 自动隐藏：`SHAppBarMessage(ABM_SETSTATE, ABS_AUTOHIDE)`；记录原状态（`ABM_GETSTATE`），可恢复。

@@ -2,6 +2,25 @@
 
 遵循 Keep a Changelog；版本遵循 SemVer。
 
+## [Unreleased · v2.0 Phase 7 统一 Theme token（Issue #102 / TASK-043）]
+
+### 新增
+
+- `Theme.Material` 集中定义 V2 材质 token：Veil、Sheen、Shade、Glow、Edge、Gloss、Tag、Ink 五级叠层、Accent 七级叠层、Menu、Toast、Settings、Preview 与 Tray
+- `Theme.RadiusWindow/Card/Control/Button/Small` 圆角别名，`Theme.AnimSlide/ToastHold` 动画别名
+- `docs/THEME_TOKENS.md`：token 表、映射规则、审查计数、候补豁免与验证记录
+
+### 变更
+
+- V2Window、V2SettingsForm、HubForm、CollectorForm、DockForm、IslandForm、MenuForm、ToastForm、PanelForm、V2Shell、V2Preview 的内联 `Color.FromArgb/Util.Rgb` 归零，静态材质只从 `Theme` 取；动态动画只传 alpha 给 `AccentRing/InkPulse`
+- 设置命名框改用 `FieldBg/FieldText`，浅色主题下不再是深色输入框；菜单危险色统一到 `DangerText`
+- Dock 滑动、Toast 进场/停留改读 `Theme.AnimSlide/ToastHold/AnimStd`
+
+### 验证
+
+- 构建 `bin\Liuli.exe` 371.5 KB；`--selftest` 读回 8 个 Dock 项、2 屏、任务栏可见
+- 深/浅色设置页截图入库；100% 真机，高光均在顶部、描边外亮内暗
+
 ## [Unreleased · v2.0 Phase 7 导入推荐配置（Issue #99 / PR #100）]
 
 ### 新增

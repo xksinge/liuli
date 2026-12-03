@@ -295,11 +295,11 @@ namespace Liuli
                     Rectangle r = groupRects[i];
                     using (GraphicsPath p = Theme.Round(r, Math.Max(7, r.Height / 2)))
                     {
-                        Color bg = selected ? Color.FromArgb(72, Theme.Accent) :
-                            (hoverGroup == i ? Theme.Hover : (Theme.Light ? Color.FromArgb(20, 12, 18, 30) : Color.FromArgb(16, 255, 255, 255)));
+                        Color bg = selected ? Theme.Material.AccentMid :
+                            (hoverGroup == i ? Theme.Hover : Theme.Material.InkFaint);
                         using (SolidBrush br = new SolidBrush(bg)) g.FillPath(br, p);
                         if (selected)
-                            using (Pen pen = new Pen(Color.FromArgb(130, Theme.Accent), 1f)) g.DrawPath(pen, p);
+                            using (Pen pen = new Pen(Theme.Material.AccentLineStrong, 1f)) g.DrawPath(pen, p);
                     }
                     Theme.TextMiddle(g, groupNames[i], Theme.Font(8.3f, selected ? FontStyle.Bold : FontStyle.Regular, UiScale),
                         selected ? Theme.TextMain : Theme.TextSub, r, StringAlignment.Center);
@@ -335,8 +335,8 @@ namespace Liuli
                 r.Width - Util.RoundI(8 * UiScale), r.Height - Util.RoundI(6 * UiScale));
             if (hot || pressed || target)
             {
-                using (GraphicsPath p = Theme.Round(card, Util.RoundI(12 * UiScale)))
-                using (SolidBrush br = new SolidBrush(pressed ? Theme.Press : (target ? Color.FromArgb(52, Theme.Accent) : Theme.Hover)))
+                using (GraphicsPath p = Theme.Round(card, Util.RoundI(Theme.RadiusControl * UiScale)))
+                using (SolidBrush br = new SolidBrush(pressed ? Theme.Press : (target ? Theme.Material.AccentSelected : Theme.Hover)))
                     g.FillPath(br, p);
             }
             int icon = Util.RoundI(50 * UiScale);
@@ -371,7 +371,7 @@ namespace Liuli
         void PaintPageButton(Graphics g, Rectangle r, string text, bool hot)
         {
             using (GraphicsPath p = Theme.Round(r, r.Height / 2))
-            using (SolidBrush br = new SolidBrush(hot ? Theme.Hover : (Theme.Light ? Color.FromArgb(18, 12, 18, 30) : Color.FromArgb(14, 255, 255, 255))))
+            using (SolidBrush br = new SolidBrush(hot ? Theme.Hover : Theme.Material.InkFaint))
                 g.FillPath(br, p);
             Theme.TextMiddle(g, text, Theme.Font(10f, FontStyle.Bold, UiScale), hot ? Theme.TextMain : Theme.TextSub, r, StringAlignment.Center);
         }
