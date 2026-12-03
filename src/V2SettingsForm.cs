@@ -697,9 +697,9 @@ namespace Liuli
                 "\n只写当前用户，不写 HKLM；不需要管理员权限。", x, y, w);
             y += Util.RoundI(104 * S);
             AddSection("快捷键", x, y, w); y += Util.RoundI(26 * S);
-            AddInfo("默认热键", V2Shell.HotkeyStatus() + "\n默认组合固定；被其它程序占用时显示失败，可先重新注册再重启 Liuli 排查。", x, y, w);
-            y += Util.RoundI(78 * S);
-            AddButton("重新注册快捷键", "先注销再注册 Ctrl+Alt+L 显示/隐藏、Ctrl+Alt+G 打开设置", "hotkeyReset", x, y, w, false,
+            AddInfo("默认热键", V2Shell.HotkeyStatus(), x, y, w);
+            y += Util.RoundI(96 * S);
+            AddButton("重新注册快捷键", "Ctrl+Alt+L 被占用时自动启用备用 Ctrl+Alt+Shift+L；Ctrl+Alt+G 打开设置", "hotkeyReset", x, y, w, false,
                 delegate { V2Shell.ResetHotkeys(); BuildPage(8); Invalidate(); });
             y += Util.RoundI(58 * S);
             AddSection("日志诊断", x, y, w); y += Util.RoundI(26 * S);
