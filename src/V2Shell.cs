@@ -12,9 +12,6 @@ namespace Liuli
     static class V2Shell
     {
         public const string ActivateMessageName = "Liuli.Desktop.Shell.v2.Activate";
-        const int HotkeyToggle = 11;
-        const int HotkeyMenu = 12;
-        const uint MOD_ALT = 1, MOD_CONTROL = 2;
 
         public static ShellConfig Config;
         public static DockForm Dock;
@@ -24,6 +21,7 @@ namespace Liuli
         public static readonly List<PanelForm> Panels = new List<PanelForm>();
         public static V2Host Host;
         public static bool HotkeyToggleOk;
+        public static bool HotkeyToggleAltOk;
         public static bool HotkeySettingsOk;
         static System.Windows.Forms.Timer dpiTimer;
 
@@ -63,7 +61,10 @@ namespace Liuli
 
         public static string HotkeyStatus()
         {
-            return "Ctrl+Alt+L 显示/隐藏：" + (HotkeyToggleOk ? "已注册" : "失败") + "\n" +
+            string toggle = HotkeyToggleOk ? "已注册" : (HotkeyToggleAltOk ? "失败（已被占用）" : "失败");
+            string alt = HotkeyToggleAltOk ? "已注册" : "未启用";
+            return "Ctrl+Alt+L 显示/隐藏：" + toggle + "\n" +
+                "Ctrl+Alt+Shift+L 备用：" + alt + "\n" +
                 "Ctrl+Alt+G 打开设置：" + (HotkeySettingsOk ? "已注册" : "失败");
         }
 
@@ -71,7 +72,10 @@ namespace Liuli
         {
             if (Host == null || !Host.IsHandleCreated) return false;
             bool ok = Host.RegisterDefaultHotkeys();
-            Toast(ok ? "快捷键已重新注册" : "快捷键注册失败，可能被其它程序占用");
+            if (ok && !HotkeyToggleOk && HotkeyToggleAltOk)
+                Toast("Ctrl+Alt+L 被占用，已启用备用 Ctrl+Alt+Shift+L");
+            else
+                Toast(ok ? "快捷键已重新注册" : "快捷键注册失败：Ctrl+Alt+L 可能被其它程序占用");
             return ok;
         }
 
@@ -1505,6 +1509,10 @@ namespace Liuli
 
     sealed class V2Host : Form
     {
+        const int HotkeyToggle = 11;
+        const int HotkeyMenu = 12;
+        const int HotkeyToggleFallback = 13;
+        const uint MOD_ALT = 1, MOD_CONTROL = 2, MOD_SHIFT = 4;
         public V2Host()
         {
             FormBorderStyle = FormBorderStyle.None;
@@ -1530,17 +1538,22 @@ namespace Liuli
         {
             try
             {
-                Native.UnregisterHotKey(Handle, 11);
-                Native.UnregisterHotKey(Handle, 12);
-                V2Shell.HotkeyToggleOk = Native.RegisterHotKey(Handle, 11, 2 | 1, (uint)Keys.L);
-                V2Shell.HotkeySettingsOk = Native.RegisterHotKey(Handle, 12, 2 | 1, (uint)Keys.G);
+                Native.UnregisterHotKey(Handle, HotkeyToggle);
+                Native.UnregisterHotKey(Handle, HotkeyMenu);
+                Native.UnregisterHotKey(Handle, HotkeyToggleFallback);
+                V2Shell.HotkeyToggleOk = Native.RegisterHotKey(Handle, HotkeyToggle, MOD_CONTROL | MOD_ALT, (uint)Keys.L);
+                V2Shell.HotkeySettingsOk = Native.RegisterHotKey(Handle, HotkeyMenu, MOD_CONTROL | MOD_ALT, (uint)Keys.G);
+                V2Shell.HotkeyToggleAltOk = !V2Shell.HotkeyToggleOk &&
+                    Native.RegisterHotKey(Handle, HotkeyToggleFallback, MOD_CONTROL | MOD_ALT | MOD_SHIFT, (uint)Keys.L);
                 Log.Info("hotkey", "toggle=" + (V2Shell.HotkeyToggleOk ? "ok" : "fail") +
+                    " alt=" + (V2Shell.HotkeyToggleAltOk ? "ok" : "off") +
                     " settings=" + (V2Shell.HotkeySettingsOk ? "ok" : "fail"));
-                return V2Shell.HotkeyToggleOk && V2Shell.HotkeySettingsOk;
+                return (V2Shell.HotkeyToggleOk || V2Shell.HotkeyToggleAltOk) && V2Shell.HotkeySettingsOk;
             }
             catch (Exception ex)
             {
                 V2Shell.HotkeyToggleOk = false;
+                V2Shell.HotkeyToggleAltOk = false;
                 V2Shell.HotkeySettingsOk = false;
                 Log.Warn("hotkey", ex.Message);
                 return false;
@@ -1552,8 +1565,8 @@ namespace Liuli
             if (m.Msg == 0x0312)
             {
                 int id = m.WParam.ToInt32();
-                if (id == 11) V2Shell.ToggleAll();
-                else if (id == 12) V2Shell.OpenSettings();
+                if (id == HotkeyToggle || id == HotkeyToggleFallback) V2Shell.ToggleAll();
+                else if (id == HotkeyMenu) V2Shell.OpenSettings();
                 return;
             }
             if (V2Shell.ActivateMessage != 0 && m.Msg == V2Shell.ActivateMessage)

@@ -2,6 +2,21 @@
 
 遵循 Keep a Changelog；版本遵循 SemVer。
 
+## [Unreleased · v2.0 Phase 7 单实例与热键兜底（Issue #106 / TASK-045）]
+
+### 新增
+
+- `Ctrl+Alt+L` 注册失败时自动尝试 `Ctrl+Alt+Shift+L`，WndProc 同时处理两个热键 ID；设置页显示“失败（已被占用）/备用已注册/未启用”
+- 单实例在命名互斥量之外增加同路径进程检查：旧版本没有互斥量、或互斥量被绕过时，第二个进程也会广播激活后退出
+
+### 验证
+
+- 构建 `bin\Liuli.exe` 381,440 B；`--selftest` 退出 0
+- 连续启动两次，`Get-Process Liuli` 始终只有 1 个 PID，第二个进程未生成 Dock/设置窗口
+- 本机 `Ctrl+Alt+L` 被其它程序占用：日志 `toggle=fail alt=ok settings=ok`；按 `Ctrl+Alt+Shift+L` 能隐藏再恢复全部 Liuli 窗口
+- 系统页截图 `docs/screens/v8/ux/settings-hotkeys-fallback.png`：三行状态与备用键说明完整显示，不与“重新注册快捷键”按钮重叠
+- 未复现原始“双实例”现场；本次验证为同版本连续启动，旧版本实例场景由进程兜底覆盖但未真机构造
+
 ## [Unreleased · v2.0 Phase 7 统一 Theme token（Issue #102 / PR #103 / TASK-043）]
 
 ### 新增

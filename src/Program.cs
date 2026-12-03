@@ -1,5 +1,6 @@
 ﻿// Liuli · 入口：单实例、DPI、异常兜底、启动/退出。
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Threading;
@@ -39,8 +40,15 @@ namespace Liuli
             Mutex mutex = new Mutex(true, MutexName, out first);
             if (!first)
             {
-                int msg = Native.RegisterWindowMessage(V2Shell.ActivateMessageName);
-                Native.PostMessage(new IntPtr(Native.HWND_BROADCAST), msg, IntPtr.Zero, IntPtr.Zero);
+                ActivateExistingInstance();
+                return 0;
+            }
+            int otherPid = ExistingInstancePid();
+            if (otherPid > 0)
+            {
+                Log.Warn("single", "已有同路径实例 pid=" + otherPid + "，本次退出");
+                try { mutex.ReleaseMutex(); } catch { }
+                ActivateExistingInstance();
                 return 0;
             }
 
@@ -58,6 +66,43 @@ namespace Liuli
             {
                 try { mutex.ReleaseMutex(); } catch { }
             }
+            return 0;
+        }
+
+        static void ActivateExistingInstance()
+        {
+            int msg = Native.RegisterWindowMessage(V2Shell.ActivateMessageName);
+            Native.PostMessage(new IntPtr(Native.HWND_BROADCAST), msg, IntPtr.Zero, IntPtr.Zero);
+        }
+
+        /// <summary>互斥量之外再按同路径进程兜底：旧版本无互斥量时也不会叠出第二套 Dock。</summary>
+        static int ExistingInstancePid()
+        {
+            try
+            {
+                Process self = Process.GetCurrentProcess();
+                string selfPath = "";
+                try { selfPath = self.MainModule.FileName; } catch { }
+                Process[] all = Process.GetProcessesByName(self.ProcessName);
+                for (int i = 0; i < all.Length; i++)
+                {
+                    Process p = all[i];
+                    if (p.Id == self.Id) continue;
+                    try
+                    {
+                        if (!p.HasExited && (selfPath.Length == 0 ||
+                            string.Equals(p.MainModule.FileName, selfPath, StringComparison.OrdinalIgnoreCase)))
+                            return p.Id;
+                    }
+                    catch
+                    {
+                        // 无权读 MainModule 时仍按进程名判断，避免静默叠实例。
+                        return p.Id;
+                    }
+                    finally { p.Dispose(); }
+                }
+            }
+            catch { }
             return 0;
         }
 
