@@ -2,6 +2,21 @@
 
 遵循 Keep a Changelog；版本遵循 SemVer。
 
+## [Unreleased · v2.0 Phase 7 面板空状态与动作语义（Issue #107 / TASK-046）]
+
+### 变更
+
+- 设置按钮不再统一画 `Chevron`：右侧改为带动词的小胶囊（保存/选择/重置/新建/居中/打开/复制/关闭等），与“可展开项”区分
+- 面板空状态改为“点上方‘新建面板’即可创建；也可以打开‘应用面板’，点顶部‘＋ 新建面板’”，不再指向 Dock/灵动岛不存在的 “+”
+- “恢复外观默认”“Dock 回到居中”执行前增加 OK/Cancel 确认，避免误触后无撤销
+
+### 验证
+
+- 构建 `bin\Liuli.exe` 380,928 B；`--selftest` 退出 0
+- 主题页截图 `docs/screens/v8/ux/settings-action-pills.png`：三枚动作按钮分别显示“保存/选择/重置”，无 chevron
+- 面板页截图 `docs/screens/v8/ux/settings-panel-empty.png`：空状态指向设置页“新建面板”和 Hub 顶部“＋ 新建面板”
+- 未执行确认框交互（真机点击时用户正在操作桌面，设置窗被关闭）；确认逻辑仅完成编译检查
+
 ## [Unreleased · v2.0 Phase 7 统一 Theme token（Issue #102 / PR #103 / TASK-043）]
 
 ### 新增

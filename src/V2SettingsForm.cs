@@ -220,7 +220,14 @@ namespace Liuli
                 delegate { ImportRecommendedConfig(); });
             y += Util.RoundI(62 * S);
             AddButton("恢复外观默认", "只重置玻璃、磨砂、圆角与明暗，不动面板布局", "defaultTheme", x, y, w, false,
-                delegate { V2Shell.RestoreVisualDefaults(); BuildPage(0); Invalidate(); });
+                delegate
+                {
+                    if (MessageBox.Show(this, "恢复外观默认会重置玻璃、磨砂、圆角与明暗，不恢复面板布局。继续？",
+                        "Liuli", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+                    V2Shell.RestoreVisualDefaults();
+                    BuildPage(0);
+                    Invalidate();
+                });
             y += Util.RoundI(54 * S);
             string active = string.IsNullOrEmpty(V2Shell.Config.ActiveTheme) ? "未加载自定义主题" : V2Shell.Config.ActiveTheme;
             AddInfo("当前主题", active + "\n主题库最多 6 个；加载会同时恢复保存时的壁纸与配色。", x, y, w);
@@ -315,7 +322,7 @@ namespace Liuli
             AddSection("已创建面板", x, y, w); y += Util.RoundI(28 * S);
             if (V2Shell.Config.Panels.Count == 0)
             {
-                AddInfo("没有面板", "点上方“新建面板”，或回到桌面点 Dock/灵动岛的“+”。", x, y, w);
+                AddInfo("没有面板", "点上方“新建面板”即可创建；也可以打开“应用面板”，点顶部“＋ 新建面板”。", x, y, w);
                 return;
             }
             for (int i = 0; i < V2Shell.Config.Panels.Count; i++)
@@ -349,7 +356,14 @@ namespace Liuli
                 delegate (int v) { V2Shell.SetDockLocked(v == 1); });
             y += Util.RoundI(58 * S);
             AddButton("Dock 回到居中", "清除拖动位置，按“距底部”重新居中", "dockReset", x, y, w, false,
-                delegate { V2Shell.ResetDockPosition(); BuildPage(3); Invalidate(); });
+                delegate
+                {
+                    if (MessageBox.Show(this, "Dock 会立即回到当前屏幕底部居中。继续？",
+                        "Liuli", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+                    V2Shell.ResetDockPosition();
+                    BuildPage(3);
+                    Invalidate();
+                });
             y += Util.RoundI(66 * S);
             AddSeg("Dock 尺寸", "整体缩放，小 / 标准 / 大", "dockPreset", x, y, w, new string[] { "小", "标准", "大" },
                 delegate
@@ -811,6 +825,31 @@ namespace Liuli
             controls.Add(c);
         }
 
+        static string ActionVerb(string key)
+        {
+            switch (key)
+            {
+                case "saveTheme": return "保存";
+                case "importConfig": return "选择";
+                case "defaultTheme": return "重置";
+                case "customAccent": return "取色";
+                case "addPanel": return "新建";
+                case "dockReset": return "居中";
+                case "pickWallpaper": return "选择";
+                case "restoreWallpaper": return "恢复";
+                case "collectorScan": return "刷新";
+                case "collectorRestore": return "恢复";
+                case "collectorOpen": return "打开";
+                case "collectorDesktop": return "前往";
+                case "hotkeyReset": return "重试";
+                case "logDir": return "打开";
+                case "logCopy": return "复制";
+                case "dataDir": return "打开";
+                case "closeSettings": return "关闭";
+                default: return "执行";
+            }
+        }
+
         void AddSwatch(int index, string name, int x, int y, int w, int h)
         {
             Ctl c = new Ctl();
@@ -1081,11 +1120,21 @@ namespace Liuli
                     using (GraphicsPath p = Theme.Round(rr, Util.RoundI(Theme.RadiusControl * S)))
                     using (Pen pen = new Pen(hot ? Theme.Material.LineStrong : Theme.Material.InkLine, 1f)) g.DrawPath(pen, p);
                     Color fg = c.Danger ? Theme.Danger : Theme.TextMain;
+                    string verb = ActionVerb(c.Key);
+                    Font vf = Theme.Font(8.5f, FontStyle.Bold, S);
+                    int pillW = Util.RoundI(46 * S);
+                    int pillH = Util.RoundI(18 * S);
+                    Rectangle pill = new Rectangle(rr.Right - Util.RoundI(12 * S) - pillW,
+                        rr.Y + (rr.Height - pillH) / 2, pillW, pillH);
+                    using (GraphicsPath p = Theme.Round(pill, pillH / 2))
+                    using (SolidBrush b = new SolidBrush(hot ? Theme.Material.AccentMid : Theme.Material.AccentSoft))
+                        g.FillPath(b, p);
+                    Theme.TextMiddle(g, verb, vf, Theme.Accent, pill, StringAlignment.Center);
+                    int textW = rr.Width - Util.RoundI(12 * S) - pillW - Util.RoundI(14 * S);
                     Theme.Text(g, c.Title, Theme.Font(10.5f, FontStyle.Bold, S), fg,
-                        new Rectangle(rr.X + Util.RoundI(12 * S), rr.Y + Util.RoundI(6 * S), rr.Width - Util.RoundI(36 * S), Util.RoundI(20 * S)), StringAlignment.Near, true);
+                        new Rectangle(rr.X + Util.RoundI(12 * S), rr.Y + Util.RoundI(6 * S), textW, Util.RoundI(20 * S)), StringAlignment.Near, true);
                     Theme.Text(g, c.Desc, Theme.Font(8.8f, FontStyle.Regular, S), Theme.TextFaint,
-                        new Rectangle(rr.X + Util.RoundI(12 * S), rr.Y + Util.RoundI(26 * S), rr.Width - Util.RoundI(36 * S), Util.RoundI(16 * S)), StringAlignment.Near, true);
-                    Theme.Glyph(g, Glyph.Chevron, new Rectangle(rr.Right - Util.RoundI(26 * S), rr.Y + (rr.Height - Util.RoundI(16 * S)) / 2, Util.RoundI(16 * S), Util.RoundI(16 * S)), Theme.TextSub, 1.3f * S);
+                        new Rectangle(rr.X + Util.RoundI(12 * S), rr.Y + Util.RoundI(26 * S), textW, Util.RoundI(16 * S)), StringAlignment.Near, true);
                     break;
                 }
                 case "preview":
