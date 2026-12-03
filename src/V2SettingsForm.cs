@@ -18,6 +18,10 @@ namespace Liuli
         int hover = -1;
         int hoverPart = -1;
         int dragSlider = -1;
+        int scrollY;
+        int maxScroll;
+        int scrollGrab;
+        bool scrollDragging;
         bool dragging;
         Point dragOff;
         Rectangle closeR;
@@ -69,7 +73,6 @@ namespace Liuli
             MouseMove += OnMove;
             MouseDown += OnDown;
             MouseUp += OnUp;
-            MouseWheel += delegate { };
             refresh = new Timer();
             refresh.Interval = 180;
             refresh.Tick += delegate
@@ -90,7 +93,7 @@ namespace Liuli
                 if (dpi > 0) S = dpi / 96f * Theme.TextScale;
             }
             catch { S = Theme.TextScale; }
-            ClientSize = new Size(Util.RoundI(900 * S), Util.RoundI(720 * S));
+            ClientSize = FitWindow();
             ApplyRegion();
             PlaceCenter();
             BuildNameBox();
@@ -108,6 +111,14 @@ namespace Liuli
         {
             Rectangle work = Screen.PrimaryScreen.WorkingArea;
             Location = new Point(work.X + (work.Width - Width) / 2, work.Y + (work.Height - Height) / 2);
+        }
+
+        Size FitWindow()
+        {
+            Rectangle work = Screen.PrimaryScreen.WorkingArea;
+            int w = Math.Min(Util.RoundI(900 * S), Math.Max(Util.RoundI(720 * S), work.Width - Util.RoundI(16 * S)));
+            int h = Math.Min(Util.RoundI(720 * S), Math.Max(Util.RoundI(360 * S), work.Height - Util.RoundI(16 * S)));
+            return new Size(w, h);
         }
 
         void BuildNameBox()
@@ -135,6 +146,8 @@ namespace Liuli
         // ---------- 页面构建 ----------
         void BuildPage(int index)
         {
+            bool samePage = index == page;
+            int keepScroll = samePage ? scrollY : 0;
             page = index;
             controls.Clear();
             if (nameBox != null && index != 0) nameBox.Visible = false;
@@ -148,6 +161,51 @@ namespace Liuli
             else if (index == 7) BuildCollectorPage();
             else if (index == 8) BuildSystemPage();
             else BuildAboutPage();
+            RecalcScroll(keepScroll);
+        }
+
+        int ContentTop() { return Util.RoundI(78 * S); }
+        int ContentBottom() { return Height - Util.RoundI(44 * S); }
+
+        void RecalcScroll(int keep)
+        {
+            int bottom = ContentTop();
+            for (int i = 0; i < controls.Count; i++)
+                if (controls[i].R.Bottom > bottom) bottom = controls[i].R.Bottom;
+            maxScroll = Math.Max(0, bottom + Util.RoundI(8 * S) - ContentBottom());
+            scrollY = Util.Clamp(keep, 0, maxScroll);
+        }
+
+        Rectangle ScrollTrack()
+        {
+            return new Rectangle(Width - Util.RoundI(16 * S), ContentTop() + Util.RoundI(4 * S),
+                Util.RoundI(6 * S), Math.Max(1, ContentBottom() - ContentTop() - Util.RoundI(8 * S)));
+        }
+
+        Rectangle ScrollThumb()
+        {
+            Rectangle tr = ScrollTrack();
+            if (maxScroll <= 0) return Rectangle.Empty;
+            int viewH = Math.Max(1, ContentBottom() - ContentTop());
+            int contentH = viewH + maxScroll;
+            int thumbH = Math.Max(Util.RoundI(36 * S), (int)(tr.Height * (viewH / (float)contentH)));
+            int span = Math.Max(1, tr.Height - thumbH);
+            int y = tr.Y + (int)(span * (scrollY / (float)maxScroll));
+            return new Rectangle(tr.X - Util.RoundI(1 * S), y, tr.Width + Util.RoundI(2 * S), thumbH);
+        }
+
+        void SetScroll(int value)
+        {
+            int next = Util.Clamp(value, 0, maxScroll);
+            if (next == scrollY) return;
+            scrollY = next;
+            Invalidate();
+        }
+
+        Point ContentPoint(Point p)
+        {
+            if (p.Y < ContentTop() || p.Y > ContentBottom()) return new Point(int.MinValue, int.MinValue);
+            return new Point(p.X, p.Y + scrollY);
         }
 
         public void ReloadPage()
@@ -159,6 +217,7 @@ namespace Liuli
         public void ShowPage(int index)
         {
             page = Util.Clamp(index, 0, Nav.Length - 1);
+            scrollY = 0;
             naming = false;
             if (nameBox != null) nameBox.Visible = false;
             BuildPage(page);
@@ -788,7 +847,7 @@ namespace Liuli
                 if (dpi > 0) S = dpi / 96f * Theme.TextScale;
             }
             catch { S = Theme.TextScale; }
-            ClientSize = new Size(Util.RoundI(900 * S), Util.RoundI(720 * S));
+            ClientSize = FitWindow();
             ApplyRegion();
             PlaceCenter();
             BuildPage(page);
@@ -935,8 +994,25 @@ namespace Liuli
                 g.DrawLine(pen, Util.RoundI(156 * S), Util.RoundI(92 * S), Util.RoundI(156 * S), Height - Util.RoundI(50 * S));
 
             if (page == 0 && naming) PaintNameEditor(g);
+            Rectangle content = new Rectangle(0, ContentTop(), Width, Math.Max(1, ContentBottom() - ContentTop()));
+            GraphicsState state = g.Save();
+            g.SetClip(content);
+            g.TranslateTransform(0, -scrollY);
             for (int i = 0; i < controls.Count; i++) PaintControl(g, controls[i], hover == i, hoverPart);
+            g.Restore(state);
+            PaintScroll(g);
             PaintFooter(g);
+        }
+
+        void PaintScroll(Graphics g)
+        {
+            if (maxScroll <= 0) return;
+            Rectangle tr = ScrollTrack();
+            using (GraphicsPath p = Theme.Round(tr, tr.Width / 2))
+            using (SolidBrush b = new SolidBrush(Theme.Material.ProgressTrack)) g.FillPath(b, p);
+            Rectangle th = ScrollThumb();
+            using (GraphicsPath p = Theme.Round(th, th.Width / 2))
+            using (SolidBrush b = new SolidBrush(hover == -5 || scrollDragging ? Theme.Material.AccentSolidStrong : Theme.Material.AccentLine)) g.FillPath(b, p);
         }
 
         void PaintNameEditor(Graphics g)
@@ -1230,6 +1306,7 @@ namespace Liuli
         {
             if (!string.IsNullOrEmpty(pendingDeleteTheme)) pendingDeleteTheme = "";
             naming = true;
+            scrollY = 0;
             nameBox.Text = NextThemeName();
             nameBox.Visible = true;
             BuildPage(0);
@@ -1272,14 +1349,23 @@ namespace Liuli
         // ---------- 输入 ----------
         void OnMove(object sender, MouseEventArgs e)
         {
-            if (dragging)
+            if (dragging && e.Button == MouseButtons.Left)
             {
                 Point p = PointToScreen(e.Location);
                 Location = new Point(p.X - dragOff.X, p.Y - dragOff.Y);
                 return;
             }
+            if (dragging) dragging = false;
             if (dragSlider >= 0 && dragSlider < controls.Count && controls[dragSlider].Kind == "slider")
                 ApplySlider(controls[dragSlider], e.X);
+            if (scrollDragging && maxScroll > 0)
+            {
+                Rectangle tr = ScrollTrack();
+                int thumbH = ScrollThumb().Height;
+                int span = Math.Max(1, tr.Height - thumbH);
+                int y = Util.Clamp(e.Y - scrollGrab, tr.Y, tr.Y + span);
+                SetScroll((int)Math.Round(maxScroll * ((y - tr.Y) / (float)span)));
+            }
 
             int oldHover = hover, oldPart = hoverPart;
             hover = -1; hoverPart = -1;
@@ -1288,25 +1374,41 @@ namespace Liuli
             else if (closeR.Contains(e.Location)) hover = -2;
             else if (naming && nameSaveR.Contains(e.Location)) hover = -3;
             else if (naming && nameCancelR.Contains(e.Location)) hover = -4;
+            else if (maxScroll > 0 && ScrollThumb().Contains(e.Location)) hover = -5;
             else
             {
                 for (int i = 0; i < navRects.Length; i++) if (navRects[i].Contains(e.Location)) hover = -100 - i;
                 if (hover == -1)
                 {
-                    for (int i = 0; i < controls.Count; i++)
+                    Point cp = ContentPoint(e.Location);
+                    if (cp.X != int.MinValue)
                     {
-                        if (controls[i].R.Contains(e.Location))
+                        for (int i = 0; i < controls.Count; i++)
                         {
-                            hover = i;
-                            hoverPart = PartAt(controls[i], e.Location);
-                            break;
+                            if (controls[i].R.Contains(cp))
+                            {
+                                hover = i;
+                                hoverPart = PartAt(controls[i], cp);
+                                break;
+                            }
                         }
                     }
                 }
             }
             if (oldHover != hover || oldPart != hoverPart) Invalidate();
-            bool hand = hover >= 0 || hover == -2 || hover == -3 || hover == -4 || hover <= -100;
+            bool hand = hover >= 0 || hover == -2 || hover == -3 || hover == -4 || hover == -5 || hover <= -100;
             Cursor = hand ? Cursors.Hand : Cursors.Default;
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            if (naming || maxScroll <= 0 || e.Y < ContentTop() || e.Y > ContentBottom())
+            {
+                base.OnMouseWheel(e);
+                return;
+            }
+            int step = Util.RoundI(56 * S);
+            SetScroll(scrollY - (e.Delta * step / 120));
         }
 
         void OnDown(object sender, MouseEventArgs e)
@@ -1331,6 +1433,7 @@ namespace Liuli
         void OnUp(object sender, MouseEventArgs e)
         {
             dragging = false;
+            scrollDragging = false;
             if (dragSlider >= 0)
             {
                 Ctl c = controls[dragSlider];
@@ -1357,9 +1460,29 @@ namespace Liuli
             if (closeR.Contains(e.Location)) { Close(); return; }
             if (naming && nameSaveR.Contains(e.Location)) { CommitName(); return; }
             if (naming && nameCancelR.Contains(e.Location)) { CancelName(); return; }
+            if (maxScroll > 0)
+            {
+                Rectangle tr = ScrollTrack();
+                if (e.X >= tr.X - Util.RoundI(4 * S) && e.X <= tr.Right + Util.RoundI(4 * S) &&
+                    e.Y >= tr.Y && e.Y <= tr.Bottom)
+                {
+                    Rectangle thumb = ScrollThumb();
+                    if (!thumb.Contains(e.Location))
+                    {
+                        int span = Math.Max(1, tr.Height - thumb.Height);
+                        SetScroll((int)Math.Round(maxScroll * ((e.Y - thumb.Height / 2 - tr.Y) / (float)span)));
+                    }
+                    scrollDragging = true;
+                    scrollGrab = e.Y - ScrollThumb().Y;
+                    Invalidate();
+                    return;
+                }
+            }
 
             int hit = -1;
-            for (int i = 0; i < controls.Count; i++) if (controls[i].R.Contains(e.Location)) { hit = i; break; }
+            Point cp = ContentPoint(e.Location);
+            if (cp.X != int.MinValue)
+                for (int i = 0; i < controls.Count; i++) if (controls[i].R.Contains(cp)) { hit = i; break; }
             if (hit < 0) return;
             Ctl c = controls[hit];
             if (c.Kind == "slider")
@@ -1384,7 +1507,7 @@ namespace Liuli
             else if (c.Kind == "seg")
             {
                 Rectangle seg = SegRect(c);
-                if (seg.Contains(e.Location))
+                if (seg.Contains(cp))
                 {
                     int n = c.Options.Length;
                     int idx = Util.Clamp((e.X - seg.X) * n / seg.Width, 0, n - 1);
@@ -1403,8 +1526,8 @@ namespace Liuli
                 BuildPage(1);
                 Invalidate();
             }
-            else if (c.Kind == "theme") ThemeClick(c, e.Location);
-            else if (c.Kind == "panel") PanelClick(c, e.Location);
+            else if (c.Kind == "theme") ThemeClick(c, cp);
+            else if (c.Kind == "panel") PanelClick(c, cp);
         }
 
         void ThemeClick(Ctl c, Point p)
@@ -1552,6 +1675,8 @@ namespace Liuli
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (nameBox != null && nameBox.Visible) return base.ProcessCmdKey(ref msg, keyData);
+            if (keyData == Keys.PageUp && maxScroll > 0) { SetScroll(scrollY - (ContentBottom() - ContentTop()) * 4 / 5); return true; }
+            if (keyData == Keys.PageDown && maxScroll > 0) { SetScroll(scrollY + (ContentBottom() - ContentTop()) * 4 / 5); return true; }
             if (keyData == Keys.Escape) { Close(); return true; }
             if (keyData == Keys.Left) { BuildPage(Math.Max(0, page - 1)); Invalidate(); return true; }
             if (keyData == Keys.Right) { BuildPage(Math.Min(Nav.Length - 1, page + 1)); Invalidate(); return true; }
@@ -1561,6 +1686,7 @@ namespace Liuli
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            dragging = false;
             Activate();
             Log.Info("settings", "shown at " + Left + "," + Top + " " + Width + "x" + Height + " dpi=" + S);
         }
