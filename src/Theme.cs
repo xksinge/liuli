@@ -40,6 +40,122 @@ namespace Liuli
         public const int AnimFast = 140;
         public const int AnimStd = 220;
         public const int AnimSlow = 340;
+        public const int AnimSlide = 170;        // Dock/Toast 进场
+        public const int ToastHold = 1500;       // Toast 停留
+
+        // ---------- V2 几何 token ----------
+        // 窗口只引用这些别名，不再写 9/10/11/12/13/14/18 这类字面圆角。
+        public const int RadiusWindow = 18;     // 设置窗、菜单外框
+        public const int RadiusCard = 14;       // 主题卡、壁纸预览、卡片
+        public const int RadiusControl = 12;    // 命名卡、条目、分段底
+        public const int RadiusButton = 11;     // 导航、图标按钮
+        public const int RadiusSmall = 9;       // 菜单行、Dock 悬停底
+
+        /// <summary>
+        /// V2 材质 token：颜色只在这里定义，窗口按语义取用。
+        /// Light 为浅色纸面时用深墨叠层，深色玻璃时用白墨叠层；
+        /// 强调色统一由 Theme.Accent 派生，禁止窗口另写 RGB。
+        /// </summary>
+        public static class Material
+        {
+            static Color A(int a, Color c) { return Color.FromArgb(a, c); }
+            static Color Ink(int a) { return Light ? Color.FromArgb(a, 12, 18, 30) : Color.FromArgb(a, 255, 255, 255); }
+            static Color Acc(int a) { return Color.FromArgb(a, Accent); }
+
+            // 玻璃主体：浓度由 GlassPct 换算，浅色加白纱、深色加暗纱
+            public static Color Veil
+            {
+                get
+                {
+                    int v = 24 + (int)(GlassPct * 0.66f);
+                    if (v < 36) v = 36;
+                    if (v > 112) v = 112;
+                    return Light ? Color.FromArgb(v, 250, 251, 255) : Color.FromArgb(v, 10, 13, 22);
+                }
+            }
+
+            public static Color Clear { get { return Color.FromArgb(0, 255, 255, 255); } }
+            public static Color ClearBlack { get { return Color.FromArgb(0, 0, 0, 0); } }
+            public const int ShadowRadius = 10;     // 玻璃投影半径（逻辑 px）
+            public const int ShadowAlpha = 98;      // 玻璃投影强度
+            public static Color SheenStart { get { return Light ? Color.FromArgb(30, 255, 255, 255) : Color.FromArgb(14, 255, 255, 255); } }
+            public static Color ShadeEnd { get { return Light ? Color.FromArgb(8, 0, 0, 0) : Color.FromArgb(30, 0, 0, 0); } }
+            public static Color GlowStart { get { return Light ? Color.FromArgb(22, Accent) : Color.FromArgb(30, Accent); } }
+            public static Color GlowEnd { get { return Acc(0); } }
+            public static Color EdgeTop { get { return Light ? Color.FromArgb(150, 255, 255, 255) : Color.FromArgb(118, 255, 255, 255); } }
+            public static Color EdgeBottom { get { return Light ? Color.FromArgb(26, 0, 0, 0) : Color.FromArgb(22, 0, 0, 0); } }
+            public static Color GlossStart { get { return Color.FromArgb(0, 255, 255, 255); } }
+            public static Color GlossEnd { get { return Color.FromArgb(80, 255, 255, 255); } }
+            public static Color TagFill { get { return Light ? Color.FromArgb(224, 250, 250, 252) : Color.FromArgb(224, 18, 22, 30); } }
+            public static Color ButtonEdge { get { return Color.FromArgb(40, 255, 255, 255); } }
+            public static Color ButtonEdgeHot { get { return Color.FromArgb(58, 255, 255, 255); } }
+
+            // 墨面叠层：由弱到强，替代各窗口的 14–70 白/黑 alpha
+            public static Color InkFaint { get { return Ink(16); } }
+            public static Color InkSoft { get { return Ink(22); } }
+            public static Color InkCard { get { return Ink(30); } }
+            public static Color InkLine { get { return Ink(34); } }
+            public static Color InkStrong { get { return Ink(44); } }
+            public static Color InkSelected { get { return Ink(50); } }
+            public static Color InkSolid { get { return Ink(70); } }
+            public static Color LineStrong { get { return Light ? Color.FromArgb(90, 12, 18, 30) : Color.FromArgb(76, 255, 255, 255); } }
+
+            // 强调色叠层
+            public static Color AccentSoft { get { return Acc(46); } }
+            public static Color AccentNav { get { return Acc(44); } }
+            public static Color AccentMid { get { return Acc(70); } }
+            public static Color AccentLine { get { return Acc(80); } }
+            public static Color AccentLineStrong { get { return Acc(130); } }
+            public static Color AccentSelected { get { return Acc(150); } }
+            public static Color AccentSolid { get { return Acc(220); } }
+            public static Color AccentSolidStrong { get { return Acc(230); } }
+            public static Color AccentGradientEnd { get { return Color.FromArgb(240, Util.Mix(Accent, Color.White, 0.4f)); } }
+            public static Color OnAccent { get { return Util.Rgb(13, 17, 25); } }
+            public static Color KnobOff { get { return Util.Rgb(235, 241, 249); } }
+            public static Color KnobLight { get { return Util.Rgb(240, 246, 255); } }
+
+            public static Color PressScrim { get { return Color.FromArgb(42, 0, 0, 0); } }
+            public static Color TextDivider { get { return Color.FromArgb(70, TextSub); } }
+            public static Color SubDivider { get { return Color.FromArgb(38, TextSub); } }
+            public static Color ProgressTrack { get { return Color.FromArgb(46, TextSub); } }
+
+            // 菜单、Toast：固定深色材质，不跟随浅色纸面
+            public static Color MenuFill { get { return Util.Rgb(16, 20, 28); } }
+            public static Color MenuTop { get { return Util.Rgb(32, 38, 52); } }
+            public static Color MenuBottom { get { return Util.Rgb(14, 17, 24); } }
+            public static Color MenuEdge { get { return Color.FromArgb(80, 255, 255, 255); } }
+            public static Color MenuGloss { get { return Color.FromArgb(100, 255, 255, 255); } }
+            public static Color MenuHover { get { return Color.FromArgb(34, 255, 255, 255); } }
+            public static Color DangerText { get { return Util.Rgb(255, 138, 138); } }
+
+            public static Color ToastScrim { get { return Color.FromArgb(120, 12, 15, 22); } }
+            public static Color ToastEdge { get { return Color.FromArgb(90, 255, 255, 255); } }
+            public static Color ToastAccent { get { return Acc(220); } }
+            public const int ToastShadowRadius = 8;
+            public const int ToastShadowAlpha = 90;
+
+            // 设置窗：浅色纸面 / 深色玻璃各一套
+            public static Color SettingsScrim { get { return Light ? Color.FromArgb(218, 244, 247, 251) : Color.FromArgb(212, 14, 18, 26); } }
+            public static Color WindowBack { get { return Light ? Util.Rgb(242, 246, 252) : Util.Rgb(12, 15, 22); } }
+            public static Color SettingsSheen { get { return Light ? Color.FromArgb(26, 255, 255, 255) : Color.FromArgb(0, 0, 0, 0); } }
+            public static Color SettingsEdge { get { return Light ? Color.FromArgb(70, 0, 0, 0) : Color.FromArgb(60, 255, 255, 255); } }
+            public static Color FieldBg { get { return Light ? Util.Rgb(246, 248, 252) : Util.Rgb(27, 32, 43); } }
+            public static Color FieldText { get { return Light ? Util.Rgb(18, 24, 34) : Util.Rgb(238, 244, 255); } }
+            public static Color PreviewBg { get { return Light ? Util.Rgb(232, 237, 244) : Util.Rgb(18, 22, 30); } }
+
+            // 预览卡与托盘图标
+            public static Color PreviewTop { get { return Util.Rgb(28, 38, 56); } }
+            public static Color PreviewBottom { get { return Util.Rgb(10, 14, 22); } }
+            public static Color PreviewEdge { get { return Color.FromArgb(225, 255, 255, 255); } }
+            public static Color PreviewText { get { return Color.FromArgb(225, 255, 255, 255); } }
+            public static Color TrayStart { get { return Util.Rgb(120, 176, 255); } }
+            public static Color TrayEnd { get { return Util.Rgb(120, 90, 210); } }
+            public static Color TrayEdge { get { return Color.FromArgb(160, 255, 255, 255); } }
+
+            // 只给动画用：alpha 由时间计算，色相仍走 token
+            public static Color AccentRing(int alpha) { return Acc(alpha); }
+            public static Color InkPulse(int alpha) { return Color.FromArgb(alpha, 0, 0, 0); }
+        }
 
         // 字号（px，按 S 缩放）
         public const float FxTitle = 14f;

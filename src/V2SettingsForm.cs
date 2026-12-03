@@ -63,7 +63,7 @@ namespace Liuli
             TopMost = true;
             DoubleBuffered = true;
             KeyPreview = true;
-            BackColor = Util.Rgb(12, 15, 22);
+            BackColor = Theme.Material.WindowBack;
             ClientSize = new Size(900, 720);
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
             MouseMove += OnMove;
@@ -100,7 +100,7 @@ namespace Liuli
 
         void ApplyRegion()
         {
-            using (GraphicsPath p = Theme.Round(new Rectangle(0, 0, Width, Height), Util.RoundI(18 * S)))
+            using (GraphicsPath p = Theme.Round(new Rectangle(0, 0, Width, Height), Util.RoundI(Theme.RadiusWindow * S)))
                 Region = new Region(p);
         }
 
@@ -115,8 +115,8 @@ namespace Liuli
             if (nameBox != null) return;
             nameBox = new TextBox();
             nameBox.BorderStyle = BorderStyle.FixedSingle;
-            nameBox.BackColor = Util.Rgb(27, 32, 43);
-            nameBox.ForeColor = Util.Rgb(238, 244, 255);
+            nameBox.BackColor = Theme.Material.FieldBg;
+            nameBox.ForeColor = Theme.Material.FieldText;
             nameBox.Font = Theme.Font(11f, FontStyle.Regular, S);
             nameBox.MaxLength = 24;
             nameBox.Visible = false;
@@ -525,7 +525,7 @@ namespace Liuli
                     Bitmap bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
                     using (Graphics g = Graphics.FromImage(bmp))
                     {
-                        g.Clear(Util.Rgb(18, 22, 30));
+                        g.Clear(Theme.Material.PreviewBg);
                         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                         float k = Math.Max(w / (float)img.Width, h / (float)img.Height);
@@ -866,13 +866,13 @@ namespace Liuli
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
             Rectangle all = new Rectangle(0, 0, Width, Height);
             Backdrop.Draw(g, Util.ToF(all), new Rectangle(Left, Top, Width, Height));
-            using (SolidBrush b = new SolidBrush(Theme.Light ? Color.FromArgb(218, 244, 247, 251) : Color.FromArgb(212, 14, 18, 26)))
+            using (SolidBrush b = new SolidBrush(Theme.Material.SettingsScrim))
                 g.FillRectangle(b, all);
-            using (LinearGradientBrush lb = new LinearGradientBrush(all, Color.FromArgb(0, 255, 255, 255), Theme.Light ? Color.FromArgb(26, 255, 255, 255) : Color.FromArgb(0, 0, 0, 0), 115f))
+            using (LinearGradientBrush lb = new LinearGradientBrush(all, Theme.Material.Clear, Theme.Material.SettingsSheen, 115f))
                 g.FillRectangle(lb, all);
-            using (LinearGradientBrush lb = new LinearGradientBrush(new Rectangle(Util.RoundI(24 * S), 0, Math.Max(1, Width - Util.RoundI(48 * S)), 2), Color.FromArgb(150, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 0f))
+            using (LinearGradientBrush lb = new LinearGradientBrush(new Rectangle(Util.RoundI(24 * S), 0, Math.Max(1, Width - Util.RoundI(48 * S)), 2), Theme.Material.EdgeTop, Theme.Material.GlossStart, 0f))
                 g.FillRectangle(lb, Util.RoundI(24 * S), 0, Math.Max(1, Width - Util.RoundI(48 * S)), 1);
-            using (Pen pen = new Pen(Theme.Light ? Color.FromArgb(70, 0, 0, 0) : Color.FromArgb(60, 255, 255, 255), 1f))
+            using (Pen pen = new Pen(Theme.Material.SettingsEdge, 1f))
                 g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
 
             Rectangle hd = new Rectangle(Util.RoundI(26 * S), Util.RoundI(18 * S), Util.RoundI(420 * S), Util.RoundI(28 * S));
@@ -900,7 +900,7 @@ namespace Liuli
                 if (on)
                 {
                     using (GraphicsPath p = Theme.Round(r, chipH / 2))
-                    using (SolidBrush b = new SolidBrush(Color.FromArgb(46, Theme.Accent))) g.FillPath(b, p);
+                    using (SolidBrush b = new SolidBrush(Theme.Material.AccentSoft)) g.FillPath(b, p);
                 }
                 else if (hot)
                 {
@@ -918,14 +918,14 @@ namespace Liuli
                 navRects[i] = r;
                 if (page == i)
                 {
-                    using (GraphicsPath p = Theme.Round(r, Util.RoundI(11 * S)))
-                    using (SolidBrush b = new SolidBrush(Color.FromArgb(44, Theme.Accent))) g.FillPath(b, p);
+                    using (GraphicsPath p = Theme.Round(r, Util.RoundI(Theme.RadiusButton * S)))
+                    using (SolidBrush b = new SolidBrush(Theme.Material.AccentNav)) g.FillPath(b, p);
                     using (SolidBrush b = new SolidBrush(Theme.Accent))
                         g.FillRectangle(b, r.X + 2, r.Y + Util.RoundI(9 * S), Util.RoundI(3 * S), r.Height - Util.RoundI(18 * S));
                 }
                 else if (hover == -100 - i)
                 {
-                    using (GraphicsPath p = Theme.Round(r, Util.RoundI(11 * S)))
+                    using (GraphicsPath p = Theme.Round(r, Util.RoundI(Theme.RadiusButton * S)))
                     using (SolidBrush b = new SolidBrush(Theme.Hover)) g.FillPath(b, p);
                 }
                 Theme.TextMiddle(g, Nav[i], Theme.Font(12f, page == i ? FontStyle.Bold : FontStyle.Regular, S),
@@ -942,8 +942,8 @@ namespace Liuli
         void PaintNameEditor(Graphics g)
         {
             Rectangle card = new Rectangle(Cx(), Ct(), Util.RoundI(382 * S), Util.RoundI(54 * S));
-            using (GraphicsPath p = Theme.Round(card, Util.RoundI(12 * S)))
-            using (SolidBrush b = new SolidBrush(Theme.Light ? Color.FromArgb(38, 12, 18, 30) : Color.FromArgb(30, 255, 255, 255))) g.FillPath(b, p);
+            using (GraphicsPath p = Theme.Round(card, Util.RoundI(Theme.RadiusControl * S)))
+            using (SolidBrush b = new SolidBrush(Theme.Material.InkCard)) g.FillPath(b, p);
             Theme.Text(g, "主题名称", Theme.Font(10.5f, FontStyle.Bold, S), Theme.TextMain,
                 new Rectangle(card.X + Util.RoundI(12 * S), card.Y + Util.RoundI(4 * S), Util.RoundI(100 * S), Util.RoundI(18 * S)), StringAlignment.Near, false);
             nameBox.Bounds = new Rectangle(card.X + Util.RoundI(12 * S), card.Y + Util.RoundI(24 * S), Util.RoundI(200 * S), Util.RoundI(24 * S));
@@ -966,12 +966,12 @@ namespace Liuli
 
         void PaintPreview(Graphics g, Ctl c)
         {
-            using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(14 * S)))
-            using (SolidBrush b = new SolidBrush(Theme.Light ? Color.FromArgb(20, 12, 18, 30) : Color.FromArgb(16, 255, 255, 255)))
+            using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(Theme.RadiusCard * S)))
+            using (SolidBrush b = new SolidBrush(Theme.Material.InkFaint))
                 g.FillPath(b, p);
             if (previewBmp != null)
             {
-                using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(14 * S)))
+                using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(Theme.RadiusCard * S)))
                 {
                     g.SetClip(p);
                     float k = Math.Max(c.R.Width / (float)previewBmp.Width, c.R.Height / (float)previewBmp.Height);
@@ -987,7 +987,7 @@ namespace Liuli
                 Theme.TextMiddle(g, "没有可预览的壁纸", Theme.Font(10f, FontStyle.Regular, S), Theme.TextFaint,
                     new Rectangle(c.R.X, c.R.Y + Util.RoundI(106 * S), c.R.Width, Util.RoundI(22 * S)), StringAlignment.Center);
             }
-            using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(14 * S)))
+            using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(Theme.RadiusCard * S)))
             using (Pen pen = new Pen(Theme.Hair, 1f)) g.DrawPath(pen, p);
         }
 
@@ -1017,11 +1017,11 @@ namespace Liuli
                     Rectangle track = new Rectangle(c.R.Right - sw, c.R.Y + Util.RoundI(12 * S), sw, sh);
                     int on = c.Get();
                     using (GraphicsPath p = Theme.Round(track, sh / 2))
-                    using (SolidBrush b = new SolidBrush(on == 1 ? Color.FromArgb(220, Theme.Accent) : (Theme.Light ? Color.FromArgb(34, 12, 18, 30) : Color.FromArgb(36, 255, 255, 255))))
+                    using (SolidBrush b = new SolidBrush(on == 1 ? Theme.Material.AccentSolid : Theme.Material.InkLine))
                         g.FillPath(b, p);
                     int knob = sh - Util.RoundI(6 * S);
                     int kx = on == 1 ? track.Right - knob - Util.RoundI(3 * S) : track.X + Util.RoundI(3 * S);
-                    using (SolidBrush b = new SolidBrush(on == 1 ? Util.Rgb(13, 17, 25) : Util.Rgb(235, 241, 249)))
+                    using (SolidBrush b = new SolidBrush(on == 1 ? Theme.Material.OnAccent : Theme.Material.KnobOff))
                         g.FillEllipse(b, kx, track.Y + Util.RoundI(3 * S), knob, knob);
                     break;
                 }
@@ -1030,21 +1030,21 @@ namespace Liuli
                     Theme.Text(g, c.Title, Theme.Font(11.5f, FontStyle.Bold, S), Theme.TextMain,
                         new Rectangle(c.R.X, c.R.Y, c.R.Width - Util.RoundI(76 * S), Util.RoundI(20 * S)), StringAlignment.Near, true);
                     int val = c.Get();
-                    Theme.Text(g, val + c.Unit, Theme.Font(10.5f, FontStyle.Regular, S), Color.FromArgb(230, Theme.Accent),
+                    Theme.Text(g, val + c.Unit, Theme.Font(10.5f, FontStyle.Regular, S), Theme.Material.AccentSolidStrong,
                         new Rectangle(c.R.Right - Util.RoundI(76 * S), c.R.Y, Util.RoundI(76 * S), Util.RoundI(20 * S)), StringAlignment.Far, false);
                     Theme.Text(g, c.Desc, Theme.Font(8.8f, FontStyle.Regular, S), Theme.TextFaint,
                         new Rectangle(c.R.X, c.R.Y + Util.RoundI(21 * S), c.R.Width, Util.RoundI(15 * S)), StringAlignment.Near, true);
                     Rectangle track = SliderTrack(c);
                     using (GraphicsPath p = Theme.Round(track, track.Height / 2))
-                    using (SolidBrush b = new SolidBrush(Theme.Light ? Color.FromArgb(38, 12, 18, 30) : Color.FromArgb(28, 255, 255, 255))) g.FillPath(b, p);
+                    using (SolidBrush b = new SolidBrush(Theme.Material.InkLine)) g.FillPath(b, p);
                     float k = (val - c.Min) / (float)Math.Max(1, c.Max - c.Min);
                     int fillW = Math.Max(track.Height, (int)(track.Width * k));
                     Rectangle fill = new Rectangle(track.X, track.Y, fillW, track.Height);
                     using (GraphicsPath p = Theme.Round(fill, track.Height / 2))
-                    using (LinearGradientBrush lb = new LinearGradientBrush(fill, Color.FromArgb(210, Theme.Accent), Color.FromArgb(240, Util.Mix(Theme.Accent, Color.White, 0.4f)), 0f))
+                    using (LinearGradientBrush lb = new LinearGradientBrush(fill, Theme.Material.AccentSolid, Theme.Material.AccentGradientEnd, 0f))
                         g.FillPath(lb, p);
                     int knob = Util.RoundI(13 * S);
-                    using (SolidBrush b = new SolidBrush(Util.Rgb(240, 246, 255)))
+                    using (SolidBrush b = new SolidBrush(Theme.Material.KnobLight))
                         g.FillEllipse(b, track.X + (int)(track.Width * k) - knob / 2, track.Y + (track.Height - knob) / 2, knob, knob);
                     break;
                 }
@@ -1054,7 +1054,7 @@ namespace Liuli
                         new Rectangle(c.R.X, c.R.Y, c.R.Width, Util.RoundI(20 * S)), StringAlignment.Near, false);
                     Rectangle seg = new Rectangle(c.R.X, c.R.Y + Util.RoundI(24 * S), Math.Min(c.R.Width, Util.RoundI(310 * S)), Util.RoundI(30 * S));
                     using (GraphicsPath p = Theme.Round(seg, seg.Height / 2))
-                    using (SolidBrush b = new SolidBrush(Theme.Light ? Color.FromArgb(30, 12, 18, 30) : Color.FromArgb(22, 255, 255, 255))) g.FillPath(b, p);
+                    using (SolidBrush b = new SolidBrush(Theme.Material.InkSoft)) g.FillPath(b, p);
                     int n = c.Options.Length;
                     int sw = seg.Width / n;
                     int idx = c.Get();
@@ -1064,7 +1064,7 @@ namespace Liuli
                         if (i == idx)
                         {
                             using (GraphicsPath p = Theme.Round(cell, cell.Height / 2))
-                            using (SolidBrush b = new SolidBrush(Color.FromArgb(70, Theme.Accent))) g.FillPath(b, p);
+                            using (SolidBrush b = new SolidBrush(Theme.Material.AccentMid)) g.FillPath(b, p);
                         }
                         Theme.TextMiddle(g, c.Options[i], Theme.Font(9.5f, i == idx ? FontStyle.Bold : FontStyle.Regular, S),
                             i == idx ? Theme.TextMain : Theme.TextSub, cell, StringAlignment.Center);
@@ -1076,10 +1076,10 @@ namespace Liuli
                 case "button":
                 {
                     Rectangle rr = c.R;
-                    using (GraphicsPath p = Theme.Round(rr, Util.RoundI(12 * S)))
-                    using (SolidBrush b = new SolidBrush(Theme.Light ? (hot ? Color.FromArgb(50, 12, 18, 30) : Color.FromArgb(24, 12, 18, 30)) : (hot ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(20, 255, 255, 255)))) g.FillPath(b, p);
-                    using (GraphicsPath p = Theme.Round(rr, Util.RoundI(12 * S)))
-                    using (Pen pen = new Pen(Theme.Light ? Color.FromArgb(hot ? 90 : 46, 12, 18, 30) : Color.FromArgb(hot ? 70 : 34, 255, 255, 255), 1f)) g.DrawPath(pen, p);
+                    using (GraphicsPath p = Theme.Round(rr, Util.RoundI(Theme.RadiusControl * S)))
+                    using (SolidBrush b = new SolidBrush(hot ? Theme.Material.InkSelected : Theme.Material.InkCard)) g.FillPath(b, p);
+                    using (GraphicsPath p = Theme.Round(rr, Util.RoundI(Theme.RadiusControl * S)))
+                    using (Pen pen = new Pen(hot ? Theme.Material.LineStrong : Theme.Material.InkLine, 1f)) g.DrawPath(pen, p);
                     Color fg = c.Danger ? Theme.Danger : Theme.TextMain;
                     Theme.Text(g, c.Title, Theme.Font(10.5f, FontStyle.Bold, S), fg,
                         new Rectangle(rr.X + Util.RoundI(12 * S), rr.Y + Util.RoundI(6 * S), rr.Width - Util.RoundI(36 * S), Util.RoundI(20 * S)), StringAlignment.Near, true);
@@ -1095,10 +1095,10 @@ namespace Liuli
                 {
                     bool selected = string.Equals(V2Shell.Config.AccentMode, "preset", StringComparison.OrdinalIgnoreCase)
                         && V2Shell.Config.AccentPreset == c.Index;
-                    using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(12 * S)))
-                    using (SolidBrush b = new SolidBrush(selected ? Color.FromArgb(48, Theme.Accent) : (hot ? Theme.Hover : (Theme.Light ? Color.FromArgb(18, 12, 18, 30) : Color.FromArgb(16, 255, 255, 255))))) g.FillPath(b, p);
-                    using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(12 * S)))
-                    using (Pen pen = new Pen(selected ? Color.FromArgb(150, Theme.Accent) : Theme.Hair, 1f)) g.DrawPath(pen, p);
+                    using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(Theme.RadiusControl * S)))
+                    using (SolidBrush b = new SolidBrush(selected ? Theme.Material.AccentSoft : (hot ? Theme.Hover : Theme.Material.InkFaint))) g.FillPath(b, p);
+                    using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(Theme.RadiusControl * S)))
+                    using (Pen pen = new Pen(selected ? Theme.Material.AccentSelected : Theme.Hair, 1f)) g.DrawPath(pen, p);
                     int dot = Util.RoundI(20 * S);
                     Rectangle dotR = new Rectangle(c.R.X + Util.RoundI(14 * S), c.R.Y + (c.R.Height - dot) / 2, dot, dot);
                     using (SolidBrush b = new SolidBrush(Palette.Get(c.Index, Theme.Light)))
@@ -1124,15 +1124,15 @@ namespace Liuli
             ThemeSnapshot t = c.Data as ThemeSnapshot;
             if (t == null) return;
             bool active = string.Equals(V2Shell.Config.ActiveTheme, t.Name, StringComparison.OrdinalIgnoreCase);
-            using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(13 * S)))
-            using (SolidBrush b = new SolidBrush(active ? Color.FromArgb(44, Theme.Accent) : (hot ? Theme.Hover : (Theme.Light ? Color.FromArgb(16, 12, 18, 30) : Color.FromArgb(14, 255, 255, 255))))) g.FillPath(b, p);
+            using (GraphicsPath p = Theme.Round(c.R, Util.RoundI(Theme.RadiusControl * S)))
+            using (SolidBrush b = new SolidBrush(active ? Theme.Material.AccentNav : (hot ? Theme.Hover : Theme.Material.InkFaint))) g.FillPath(b, p);
             Theme.Text(g, t.Name, Theme.Font(10.5f, FontStyle.Bold, S), Theme.TextMain,
                 new Rectangle(c.R.X + Util.RoundI(12 * S), c.R.Y + Util.RoundI(6 * S), c.R.Width - Util.RoundI(58 * S), Util.RoundI(19 * S)), StringAlignment.Near, true);
             if (active)
             {
                 Rectangle chip = new Rectangle(c.R.Right - Util.RoundI(48 * S), c.R.Y + Util.RoundI(6 * S), Util.RoundI(38 * S), Util.RoundI(18 * S));
                 using (GraphicsPath p = Theme.Round(chip, chip.Height / 2))
-                using (SolidBrush b = new SolidBrush(Color.FromArgb(70, Theme.Accent))) g.FillPath(b, p);
+                using (SolidBrush b = new SolidBrush(Theme.Material.AccentMid)) g.FillPath(b, p);
                 Theme.TextMiddle(g, "当前", Theme.Font(8f, FontStyle.Bold, S), Theme.Accent, chip, StringAlignment.Center);
             }
             string meta = "面板 " + t.Panels.Count + " · 玻璃 " + t.GlassPct + "% · 圆角 " + t.Radius + " · Dock " +
@@ -1152,8 +1152,8 @@ namespace Liuli
         {
             PanelConfig p = c.Data as PanelConfig;
             if (p == null) return;
-            Color cardBg = hot ? Theme.Hover : (Theme.Light ? Color.FromArgb(16, 12, 18, 30) : Color.FromArgb(14, 255, 255, 255));
-            using (GraphicsPath path = Theme.Round(c.R, Util.RoundI(13 * S)))
+            Color cardBg = hot ? Theme.Hover : Theme.Material.InkFaint;
+            using (GraphicsPath path = Theme.Round(c.R, Util.RoundI(Theme.RadiusControl * S)))
             using (SolidBrush b = new SolidBrush(cardBg)) g.FillPath(b, path);
             string title = "面板 " + (c.Index + 1) + " · " + PanelConfig.ContentName(p.Content);
             Theme.Text(g, title, Theme.Font(10.5f, FontStyle.Bold, S), Theme.TextMain,
@@ -1169,7 +1169,7 @@ namespace Liuli
             {
                 Rectangle chip = new Rectangle(chipsX + i * (chipW + gap), chipY, chipW, Util.RoundI(22 * S));
                 bool on = string.Equals(p.Content, modes[i], StringComparison.OrdinalIgnoreCase);
-                Color chipBg = on ? Color.FromArgb(70, Theme.Accent) : (Theme.Light ? Color.FromArgb(24, 12, 18, 30) : Color.FromArgb(22, 255, 255, 255));
+                Color chipBg = on ? Theme.Material.AccentMid : Theme.Material.InkSoft;
                 using (GraphicsPath path = Theme.Round(chip, chip.Height / 2))
                 using (SolidBrush b = new SolidBrush(chipBg)) g.FillPath(b, path);
                 Theme.TextMiddle(g, PanelConfig.ContentName(modes[i]), Theme.Font(8f, on ? FontStyle.Bold : FontStyle.Regular, S),
@@ -1183,7 +1183,7 @@ namespace Liuli
 
         void MiniButton(Graphics g, Rectangle r, string text, bool danger, bool hot)
         {
-            Color mbg = hot ? Color.FromArgb(50, Theme.Accent) : (Theme.Light ? Color.FromArgb(28, 12, 18, 30) : Color.FromArgb(24, 255, 255, 255));
+            Color mbg = hot ? Theme.Material.AccentSoft : Theme.Material.InkSoft;
             using (GraphicsPath p = Theme.Round(r, r.Height / 2))
             using (SolidBrush b = new SolidBrush(mbg)) g.FillPath(b, p);
             Color fg = danger ? Theme.Danger : Theme.TextSub;

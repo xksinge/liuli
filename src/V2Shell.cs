@@ -342,14 +342,14 @@ namespace Liuli
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (GraphicsPath p = Theme.Round(new Rectangle(1, 1, 30, 30), 9))
+                using (GraphicsPath p = Theme.Round(new Rectangle(1, 1, 30, 30), Theme.RadiusSmall))
                 {
                     using (LinearGradientBrush lb = new LinearGradientBrush(new Rectangle(1, 1, 30, 30),
-                        Util.Rgb(120, 176, 255), Util.Rgb(120, 90, 210), 60f))
+                        Theme.Material.TrayStart, Theme.Material.TrayEnd, 60f))
                     {
                         g.FillPath(lb, p);
                     }
-                    using (Pen pen = new Pen(Color.FromArgb(160, 255, 255, 255), 1f)) g.DrawPath(pen, p);
+                    using (Pen pen = new Pen(Theme.Material.TrayEdge, 1f)) g.DrawPath(pen, p);
                 }
                 using (SolidBrush wb = new SolidBrush(Color.White))
                 using (StringFormat sf = new StringFormat())

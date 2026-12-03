@@ -97,26 +97,22 @@ namespace Liuli
         /// <summary>统一玻璃：磨砂壁纸切片 + 色调纱 + 顶边高光 + 1px 渐变描边。</summary>
         protected void PaintGlass(Graphics g, Rectangle body, int radius)
         {
-            Theme.DrawShadow(g, body, radius, Util.RoundI(10 * UiScale), 98);
+            Theme.DrawShadow(g, body, radius, Util.RoundI(Theme.Material.ShadowRadius * UiScale), Theme.Material.ShadowAlpha);
             using (GraphicsPath path = Theme.Round(body, radius))
             {
                 g.SetClip(path);
                 if (!Theme.Live) Backdrop.Draw(g, Util.ToF(body), new Rectangle(Left + body.X, Top + body.Y, body.Width, body.Height));
-                int veil = PlotVeil();
-                Color veilColor = Theme.Light
-                    ? Color.FromArgb(veil, 250, 251, 255)
-                    : Color.FromArgb(veil, 10, 13, 22);
-                using (SolidBrush vb = new SolidBrush(veilColor)) g.FillPath(vb, path);
+                using (SolidBrush vb = new SolidBrush(Theme.Material.Veil)) g.FillPath(vb, path);
 
                 using (LinearGradientBrush top = new LinearGradientBrush(
                     new Rectangle(body.X, body.Y, body.Width, Math.Max(1, body.Height / 2)),
-                    Color.FromArgb(Theme.Light ? 30 : 14, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f))
+                    Theme.Material.SheenStart, Theme.Material.Clear, 90f))
                 {
                     g.FillRectangle(top, new Rectangle(body.X, body.Y, body.Width, Math.Max(1, body.Height / 2)));
                 }
                 using (LinearGradientBrush bottom = new LinearGradientBrush(
                     new Rectangle(body.X, body.Bottom - body.Height / 3, body.Width, Math.Max(1, body.Height / 3)),
-                    Color.FromArgb(0, 0, 0, 0), Color.FromArgb(Theme.Light ? 8 : 30, 0, 0, 0), 90f))
+                    Theme.Material.ClearBlack, Theme.Material.ShadeEnd, 90f))
                 {
                     g.FillRectangle(bottom, new Rectangle(body.X, body.Bottom - body.Height / 3, body.Width, Math.Max(1, body.Height / 3)));
                 }
@@ -127,8 +123,8 @@ namespace Liuli
                     glowPath.AddEllipse(body.X - gw * 0.4f, body.Y - gh * 0.8f, gw, gh);
                     using (PathGradientBrush pg = new PathGradientBrush(glowPath))
                     {
-                        pg.CenterColor = Color.FromArgb(Theme.Light ? 22 : 30, Theme.Accent);
-                        pg.SurroundColors = new Color[] { Color.FromArgb(0, Theme.Accent) };
+                        pg.CenterColor = Theme.Material.GlowStart;
+                        pg.SurroundColors = new Color[] { Theme.Material.GlowEnd };
                         pg.CenterPoint = new PointF(body.X + body.Width * 0.2f, body.Y + body.Height * 0.1f);
                         g.FillPath(pg, glowPath);
                     }
@@ -137,8 +133,7 @@ namespace Liuli
 
                 using (LinearGradientBrush edge = new LinearGradientBrush(
                     new Rectangle(body.X, body.Y, body.Width, Math.Max(1, body.Height)),
-                    Theme.Light ? Color.FromArgb(150, 255, 255, 255) : Color.FromArgb(118, 255, 255, 255),
-                    Theme.Light ? Color.FromArgb(26, 0, 0, 0) : Color.FromArgb(22, 0, 0, 0), 90f))
+                    Theme.Material.EdgeTop, Theme.Material.EdgeBottom, 90f))
                 using (Pen pen = new Pen(edge, Math.Max(1f, 1.1f * UiScale)))
                 {
                     pen.LineJoin = LineJoin.Round;
@@ -148,18 +143,10 @@ namespace Liuli
             Rectangle gloss = new Rectangle(body.X + radius, body.Y + 1,
                 Math.Max(2, body.Width - radius * 2), Math.Max(1, Util.RoundI(1.4f * UiScale)));
             using (LinearGradientBrush lb = new LinearGradientBrush(gloss,
-                Color.FromArgb(0, 255, 255, 255), Color.FromArgb(80, 255, 255, 255), 0f))
+                Theme.Material.GlossStart, Theme.Material.GlossEnd, 0f))
             {
                 g.FillRectangle(lb, gloss);
             }
-        }
-
-        int PlotVeil()
-        {
-            int veil = 24 + (int)(Theme.GlassPct * 0.66f);
-            if (veil < 36) veil = 36;
-            if (veil > 112) veil = 112;
-            return veil;
         }
 
         protected void PaintIconButton(Graphics g, Rectangle r, Glyph glyph, bool hover, bool pressed, float iconScale)
@@ -170,12 +157,12 @@ namespace Liuli
                 if (pressed)
                 {
                     using (SolidBrush b = new SolidBrush(Theme.Press)) g.FillPath(b, p);
-                    using (Pen pen = new Pen(Color.FromArgb(58, 255, 255, 255), 1f)) g.DrawPath(pen, p);
+                    using (Pen pen = new Pen(Theme.Material.ButtonEdgeHot, 1f)) g.DrawPath(pen, p);
                 }
                 else if (hover)
                 {
                     using (SolidBrush b = new SolidBrush(Theme.Hover)) g.FillPath(b, p);
-                    using (Pen pen = new Pen(Color.FromArgb(40, 255, 255, 255), 1f)) g.DrawPath(pen, p);
+                    using (Pen pen = new Pen(Theme.Material.ButtonEdge, 1f)) g.DrawPath(pen, p);
                 }
             }
             Rectangle inner = Util.Inflate(r, -(int)(r.Width * 0.27f));
@@ -200,7 +187,7 @@ namespace Liuli
             int x = Util.Clamp(centerX - w / 2, Util.RoundI(4 * UiScale), Math.Max(Util.RoundI(4 * UiScale), Width - w - Util.RoundI(4 * UiScale)));
             Rectangle r = new Rectangle(x, y, w, h);
             using (GraphicsPath p = Theme.Round(r, h / 2))
-            using (SolidBrush b = new SolidBrush(Theme.Light ? Color.FromArgb(224, 250, 250, 252) : Color.FromArgb(224, 18, 22, 30)))
+            using (SolidBrush b = new SolidBrush(Theme.Material.TagFill))
             {
                 g.FillPath(b, p);
             }

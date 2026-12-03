@@ -40,9 +40,9 @@ namespace Liuli
             StartPosition = FormStartPosition.Manual;
             TopMost = true;
             DoubleBuffered = true;
-            BackColor = Util.Rgb(16, 20, 28);
+            BackColor = Theme.Material.MenuFill;
             ClientSize = new Size(width, this.items.Count * rowH + Util.RoundI(16 * s));
-            using (GraphicsPath p = Theme.Round(new Rectangle(0, 0, Width, Height), Util.RoundI(14 * s)))
+            using (GraphicsPath p = Theme.Round(new Rectangle(0, 0, Width, Height), Util.RoundI(Theme.RadiusCard * s)))
                 Region = new Region(p);
             MouseMove += OnMove;
             MouseDown += OnDown;
@@ -78,10 +78,10 @@ namespace Liuli
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Rectangle r = new Rectangle(0, 0, Width, Height);
-            using (LinearGradientBrush lb = new LinearGradientBrush(r, Util.Rgb(32, 38, 52), Util.Rgb(14, 17, 24), 90f))
+            using (LinearGradientBrush lb = new LinearGradientBrush(r, Theme.Material.MenuTop, Theme.Material.MenuBottom, 90f))
                 g.FillRectangle(lb, r);
-            using (Pen p = new Pen(Color.FromArgb(80, 255, 255, 255), 1f)) g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
-            using (LinearGradientBrush lb = new LinearGradientBrush(new Rectangle(18, 0, Width - 36, 2), Color.FromArgb(100, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 0f))
+            using (Pen p = new Pen(Theme.Material.MenuEdge, 1f)) g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
+            using (LinearGradientBrush lb = new LinearGradientBrush(new Rectangle(18, 0, Width - 36, 2), Theme.Material.MenuGloss, Theme.Material.GlossStart, 0f))
                 g.FillRectangle(lb, 18, 0, Width - 36, 1);
 
             int s = Util.RoundI(14 * Theme.S);
@@ -90,10 +90,10 @@ namespace Liuli
                 Rectangle row = new Rectangle(Util.RoundI(6 * Theme.S), s + i * rowH, Width - Util.RoundI(12 * Theme.S), rowH);
                 if (hover == i)
                 {
-                    using (GraphicsPath p = Theme.Round(row, Util.RoundI(9 * Theme.S)))
-                    using (SolidBrush b = new SolidBrush(Color.FromArgb(34, 255, 255, 255))) g.FillPath(b, p);
+                    using (GraphicsPath p = Theme.Round(row, Util.RoundI(Theme.RadiusSmall * Theme.S)))
+                    using (SolidBrush b = new SolidBrush(Theme.Material.MenuHover)) g.FillPath(b, p);
                 }
-                Color fg = items[i].Danger ? Util.Rgb(255, 138, 138) : Theme.TextMain;
+                Color fg = items[i].Danger ? Theme.Material.DangerText : Theme.TextMain;
                 Theme.Glyph(g, items[i].Icon, new Rectangle(row.X + Util.RoundI(10 * Theme.S), row.Y + (rowH - Util.RoundI(18 * Theme.S)) / 2, Util.RoundI(18 * Theme.S), Util.RoundI(18 * Theme.S)), items[i].Danger ? fg : Theme.TextSub, 1.3f * Theme.S);
                 Rectangle tr = new Rectangle(row.X + Util.RoundI(38 * Theme.S), row.Y, row.Width - Util.RoundI(46 * Theme.S), rowH);
                 Theme.TextMiddle(g, items[i].Text, Theme.Font(11f, FontStyle.Regular), fg, tr, StringAlignment.Near);

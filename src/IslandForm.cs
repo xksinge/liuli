@@ -394,7 +394,7 @@ namespace Liuli
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                g.Clear(Color.FromArgb(0));
+                g.Clear(Theme.Material.Clear);
                 Rectangle body = CurrentBody();
                 PaintGlass(g, body, body.Height / 2);
 
@@ -408,7 +408,7 @@ namespace Liuli
                 if (pressAlpha > 0)
                 {
                     using (GraphicsPath p = Theme.Round(body, body.Height / 2))
-                    using (SolidBrush b = new SolidBrush(Color.FromArgb(pressAlpha, 0, 0, 0)))
+                    using (SolidBrush b = new SolidBrush(Theme.Material.InkPulse(pressAlpha)))
                         g.FillPath(b, p);
                 }
 
@@ -436,7 +436,7 @@ namespace Liuli
             Theme.TextMiddle(g, DateTime.Now.ToString("HH:mm"), Theme.Font(13f, FontStyle.Bold, UiScale), Theme.TextMain, tr, StringAlignment.Near);
 
             int dx = tr.Right + Util.RoundI(4 * UiScale);
-            using (Pen pen = new Pen(Color.FromArgb(70, Theme.TextSub), 1f))
+            using (Pen pen = new Pen(Theme.Material.TextDivider, 1f))
                 g.DrawLine(pen, dx, body.Y + Util.RoundI(10 * UiScale), dx, body.Bottom - Util.RoundI(10 * UiScale));
 
             string info = showWx && wx.Has ? (wx.Temp + "° " + wx.Cond) : ("CPU " + (int)V2Shell.Stats.Cpu + "%");
@@ -481,7 +481,7 @@ namespace Liuli
                 Theme.TextMiddle(g, "天气离线", Theme.Font(10f, FontStyle.Regular, UiScale), Theme.TextSub, nowr, StringAlignment.Near);
             }
 
-            using (Pen pen = new Pen(Color.FromArgb(38, Theme.TextSub), 1f))
+            using (Pen pen = new Pen(Theme.Material.SubDivider, 1f))
                 g.DrawLine(pen, body.X + Util.RoundI(20 * UiScale), body.Y + Util.RoundI(62 * UiScale),
                     body.Right - Util.RoundI(20 * UiScale), body.Y + Util.RoundI(62 * UiScale));
 
@@ -526,7 +526,7 @@ namespace Liuli
             int by = ty + Util.RoundI(34 * UiScale);
             int bw = tw;
             Rectangle bar = new Rectangle(tx, by, bw, Math.Max(2, Util.RoundI(2 * UiScale)));
-            using (SolidBrush b = new SolidBrush(Color.FromArgb(46, Theme.TextSub)))
+            using (SolidBrush b = new SolidBrush(Theme.Material.ProgressTrack))
                 g.FillRectangle(b, bar);
             if (m.Duration > 0.5)
             {
@@ -576,7 +576,7 @@ namespace Liuli
             Theme.TextMiddle(g, label + "  " + text, Theme.Font(10f, FontStyle.Regular, UiScale), Theme.TextSub, lr, StringAlignment.Near);
             Rectangle bar = new Rectangle(x, y + Util.RoundI(17 * UiScale), Util.RoundI(68 * UiScale), Math.Max(2, Util.RoundI(3 * UiScale)));
             using (GraphicsPath p = Theme.Round(bar, Math.Max(1, bar.Height / 2)))
-            using (SolidBrush b = new SolidBrush(Color.FromArgb(46, Theme.TextSub))) g.FillPath(b, p);
+            using (SolidBrush b = new SolidBrush(Theme.Material.ProgressTrack)) g.FillPath(b, p);
             float fp = pct; if (fp < 0f) fp = 0f; if (fp > 1f) fp = 1f;
             int w = (int)(bar.Width * fp);
             if (w < 2) w = 2;
